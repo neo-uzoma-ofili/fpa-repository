@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deposit Report — Data Dictionary</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  body {
+    background: #f4f6fb;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 13px;
+    color: #1a2340;
+    padding: 32px 24px 64px;
+  }
+
+  .page {
+    max-width: 1100px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.09);
+    overflow: hidden;
+  }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #0b2545 0%, #1a4a8a 100%);
+    padding: 36px 40px 28px;
+    color: #fff;
+  }
+  .header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    margin-bottom: 6px;
+  }
+  .header .subtitle {
+    font-size: 13px;
+    opacity: 0.75;
+  }
+  .header .meta {
+    margin-top: 16px;
+    display: flex;
+    gap: 24px;
+    font-size: 12px;
+    opacity: 0.65;
+  }
+  .header .meta span { display: flex; align-items: center; gap: 6px; }
+
+  /* Body */
+  .body { padding: 32px 40px; }
+
+  /* Note banner */
+  .note {
+    background: #fff8e1;
+    border-left: 4px solid #f59e0b;
+    border-radius: 0 6px 6px 0;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: #7c5f00;
+    margin-bottom: 28px;
+    line-height: 1.5;
+  }
+
+  /* Section cards */
+  .section {
+    margin-bottom: 28px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #e5e9f2;
+  }
+
+  .section-header {
+    padding: 11px 18px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #fff;
+  }
+
+  /* Colour coding */
+  .s-dim   .section-header { background: #1a4a8a; }
+  .s-cust  .section-header { background: #0d7a5f; }
+  .s-bal   .section-header { background: #1a4a8a; }
+  .s-reent .section-header { background: #6a3d9e; }
+  .s-txn   .section-header { background: #0d7a5f; }
+  .s-prep  .section-header { background: #c2410c; }
+  .s-acct  .section-header { background: #0369a1; }
+  .s-hisa  .section-header { background: #0d7a5f; }
+  .s-cash  .section-header { background: #6a3d9e; }
+  .s-peop  .section-header { background: #0b2545; }
+  .s-fees  .section-header { background: #c2410c; }
+  .s-trust .section-header { background: #1a4a8a; }
+
+  /* Table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th {
+    background: #f0f4fb;
+    color: #0b2545;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 9px 14px;
+    text-align: left;
+    border-bottom: 1px solid #dde3ef;
+  }
+  td {
+    padding: 9px 14px;
+    border-bottom: 1px solid #eef1f8;
+    vertical-align: top;
+    line-height: 1.55;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8faff; }
+
+  .col-name {
+    font-family: 'Menlo', 'Consolas', monospace;
+    font-size: 12px;
+    color: #0b2545;
+    font-weight: 600;
+    white-space: nowrap;
+    width: 260px;
+  }
+  .col-type {
+    color: #6b7a9a;
+    font-size: 11px;
+    white-space: nowrap;
+    width: 80px;
+  }
+  .col-logic {
+    color: #2d3a56;
+    font-size: 12.5px;
+  }
+
+  code {
+    background: #f0f4fb;
+    border-radius: 3px;
+    padding: 1px 5px;
+    font-family: 'Menlo', 'Consolas', monospace;
+    font-size: 11.5px;
+    color: #0b2545;
+  }
+
+  .badge {
+    display: inline-block;
+    background: #e8f0fe;
+    color: #1a4a8a;
+    border-radius: 4px;
+    padding: 1px 7px;
+    font-size: 10.5px;
+    font-weight: 600;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .badge-warn {
+    background: #fff3e0;
+    color: #c2410c;
+  }
+
+  .sub-label {
+    font-size: 11px;
+    color: #8a95b0;
+    margin-top: 2px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <h1>Deposit Report — Data Dictionary</h1>
+    <div class="subtitle">Query v2 &nbsp;|&nbsp; Source: <code style="background:rgba(255,255,255,0.15);color:#fff">analytics.earl.earl_account</code> + <code style="background:rgba(255,255,255,0.15);color:#fff">earl_transaction</code> + <code style="background:rgba(255,255,255,0.15);color:#fff">business_reports.trust_account_balances</code></div>
+    <div class="meta">
+      <span>Grain: User/Account × Subproduct × Cohort Month × Reporting Month</span>
+      <span>EOM = end-of-month date filter (<code style="background:rgba(255,255,255,0.12);color:#fff">date = endofmonthdate_</code>)</span>
+    </div>
+  </div>
+
+  <div class="body">
+
+    <div class="note">
+      <strong>HISA Tier Note:</strong> The <code>tier</code> column in the base CTE is defined only for <code>subproductname = 'CASH'</code>. All HISA rows fall into Tier 4 (the <code>else</code> branch). Tier 1–3 HISA balance/customer columns will always be zero; Tier 4 captures the full active HISA population.
+    </div>
+
+    <!-- DIMENSIONS -->
+    <div class="section s-dim">
+      <div class="section-header">Dimensions — Group By Keys</div>
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Logic</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="col-name">month</td>
+            <td class="col-type">date</td>
+            <td class="col-logic">Last day of the reporting month (<code>endofmonthdate_</code>)</td>
+          </tr>
+          <tr>
+            <td class="col-name">cohortmonth</td>
+            <td class="col-type">date</td>
+            <td class="col-logic">Last day of the month when the user first opened a deposit product of this <code>subproductname</code></td>
+          </tr>
+          <tr>
+            <td class="col-name">MOB</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Months on book — <code>datediff('month', cohortmonth, month)</code></td>
+          </tr>
+          <tr>
+            <td class="col-name">originalcreditscoreband</td>
+            <td class="col-type">string</td>
+            <td class="col-logic">Credit score band recorded at account opening</td>
+          </tr>
+          <tr>
+            <td class="col-name">subproductname</td>
+            <td class="col-type">string</td>
+            <td class="col-logic">Normalized subproduct label: <code>CHEQUING</code> (for NEO CHEQUING MONEY products), <code>CASH</code>, <code>HISA</code>, or <code>EVERYDAY</code> (default fallback). GIC rows excluded from base CTE.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- CUSTOMER COUNTS -->
+    <div class="section s-cust">
+      <div class="section-header">Customer Count Metrics</div>
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Logic</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="col-name">TotalDepositCustomers</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Distinct users in the cohort/month group — not filtered to EOM, spans all rows in the period</td>
+          </tr>
+          <tr>
+            <td class="col-name">NewDepositCustomers</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Distinct users whose <code>cohortmonth = month</code> — first opened this subproduct type in the reporting month</td>
+          </tr>
+          <tr>
+            <td class="col-name">OpenDepositCustomers</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Distinct users with <code>accountstatus = 'OPEN'</code> at EOM</td>
+          </tr>
+          <tr>
+            <td class="col-name">ActiveDepositCustomers</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Distinct users with <code>isdepositactive = true</code> at EOM</td>
+          </tr>
+          <tr>
+            <td class="col-name">DepositCustomersGt50</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Distinct users with <code>depositbalance > 50</code> and <code>accountstatus = 'OPEN'</code> at EOM</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- BALANCE & INTEREST -->
+    <div class="section s-bal">
+      <div class="section-header">Balance &amp; Interest</div>
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Logic</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="col-name">DepositBalance</td>
+            <td class="col-type">decimal</td>
+            <td class="col-logic">Sum of <code>moneyaccountbalancedollars</code> at EOM</td>
+          </tr>
+          <tr>
+            <td class="col-name">DepositInterestExpense</td>
+            <td class="col-type">decimal</td>
+            <td class="col-logic">Sum of <code>lead(interestpaymentvolume, 1)</code> per account ordered by date — next period's interest payment attributed back to the current row period</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- RE-ENTRY -->
+    <div class="section s-reent">
+      <div class="section-header">Re-entry Metrics <span class="badge" style="background:rgba(255,255,255,0.2);color:#fff">EVERYDAY only</span></div>
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Logic</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="col-name" colspan="3" style="background:#f9f5ff;color:#6a3d9e;font-size:11px;padding:7px 14px;">
+              <strong>is_reentry flag:</strong> <code>openedat_mt > min(openedat_mt) over(partition by userid, subproductname)</code> — identifies customers who closed and reopened a product of the same subproduct type
+            </td>
+          </tr>
+          <tr>
+            <td class="col-name">OriginalOpenDepositCustomers</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">OPEN, not re-entry, EVERYDAY at EOM</td>
+          </tr>
+          <tr>
+            <td class="col-name">ReentryOpenDepositCustomers</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">OPEN, is re-entry, EVERYDAY at EOM</td>
+          </tr>
+          <tr>
+            <td class="col-name">OriginalActiveDepositCustomers</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic"><code>isdepositactive = true</code>, not re-entry, EVERYDAY at EOM</td>
+          </tr>
+          <tr>
+            <td class="col-name">ReentryActiveDepositCustomers</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic"><code>isdepositactive = true</code>, is re-entry, EVERYDAY at EOM</td>
+          </tr>
+          <tr>
+            <td class="col-name">OriginalDepositCustomersGt50</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Balance > $50, OPEN, not re-entry, EVERYDAY at EOM</td>
+          </tr>
+          <tr>
+            <td class="col-name">ReentryDepositCustomersGt50</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Balance > $50, OPEN, is re-entry, EVERYDAY at EOM</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TRANSACTION METRICS -->
+    <div class="section s-txn">
+      <div class="section-header">Transaction Metrics</div>
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Logic</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="col-name">EtransferCredits</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Sum of inbound Interac e-Transfers</td>
+          </tr>
+          <tr>
+            <td class="col-name">EtransferDebits</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Sum of outbound Interac e-Transfers</td>
+          </tr>
+          <tr>
+            <td class="col-name">EFTCredits</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Sum of inbound EFT transactions</td>
+          </tr>
+          <tr>
+            <td class="col-name">EFTDebits</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Sum of outbound EFT transactions</td>
+          </tr>
+          <tr>
+            <td class="col-name">EFTCount</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic"><code>EFTDebits + EFTCredits</code> — total EFT count across both directions</td>
+          </tr>
+          <tr>
+            <td class="col-name">BillPay</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Sum of bill payment transaction count</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PREPAID METRICS -->
+    <div class="section s-prep">
+      <div class="section-header">Prepaid Metrics</div>
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Logic</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="col-name">ActivePrepaidCustomers</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Distinct users with <code>netprepaidpurchasevolume > 0</code> — made at least one prepaid purchase in the period</td>
+          </tr>
+          <tr>
+            <td class="col-name">PrepaidPurchaseVolume</td>
+            <td class="col-type">decimal</td>
+            <td class="col-logic">Sum of net prepaid purchase dollar volume</td>
+          </tr>
+          <tr>
+            <td class="col-name">DomesticPrepaidPurchaseVolume</td>
+            <td class="col-type">decimal</td>
+            <td class="col-logic"><code>PrepaidPurchaseVolume − InternationalPrepaidPurchaseVolume</code></td>
+          </tr>
+          <tr>
+            <td class="col-name">InternationalPrepaidPurchaseVolume</td>
+            <td class="col-type">decimal</td>
+            <td class="col-logic">Sum of international prepaid purchase volume</td>
+          </tr>
+          <tr>
+            <td class="col-name">PrepaidPurchaseCount</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Sum of total prepaid transaction count</td>
+          </tr>
+          <tr>
+            <td class="col-name">InternationalPrepaidPurchaseCount</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Sum of international prepaid transaction count</td>
+          </tr>
+          <tr>
+            <td class="col-name">DomesticPrepaidPurchaseCount</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic"><code>PrepaidPurchaseCount − InternationalPrepaidPurchaseCount</code></td>
+          </tr>
+          <tr>
+            <td class="col-name">PrepaidInterchangeRevenue</td>
+            <td class="col-type">decimal</td>
+            <td class="col-logic">Sum of prepaid interchange revenue</td>
+          </tr>
+          <tr>
+            <td class="col-name">PrepaidRewardsCost</td>
+            <td class="col-type">decimal</td>
+            <td class="col-logic">Sum of rewards cost associated with prepaid transactions</td>
+          </tr>
+          <tr>
+            <td class="col-name">PrepaidRequested</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Distinct accounts where <code>prepaidCardOpenedAt_mt</code> falls in the same month as <code>openedAt_mt</code> — proxy for prepaid card requested at account opening</td>
+          </tr>
+          <tr>
+            <td class="col-name">PrepaidRequestRate</td>
+            <td class="col-type">decimal</td>
+            <td class="col-logic"><code>PrepaidRequested / TotalDepositCustomers</code> — share of customers who requested a prepaid card</td>
+          </tr>
+          <tr>
+            <td class="col-name">FxFeeRevenueEveryday</td>
+            <td class="col-type">decimal</td>
+            <td class="col-logic">Sum of FX fee revenue scoped to <code>subproductname = 'EVERYDAY'</code> only</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ACCOUNT & VOLUME -->
+    <div class="section s-acct">
+      <div class="section-header">Account &amp; Volume Metrics</div>
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Logic</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="col-name">openPrepaidCards</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Distinct EVERYDAY accounts where <code>prepaidCardOpenedAt_mt &lt;= month</code> — cumulative open prepaid cards up to and including the reporting month</td>
+          </tr>
+          <tr>
+            <td class="col-name">OpenDepositAccounts</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Distinct accounts with <code>accountstatus = 'OPEN'</code> at EOM</td>
+          </tr>
+          <tr>
+            <td class="col-name">ActiveDepositAccounts</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Distinct accounts with <code>isdepositactive = true</code> at EOM</td>
+          </tr>
+          <tr>
+            <td class="col-name">GrossTransactionVolume</td>
+            <td class="col-type">decimal</td>
+            <td class="col-logic"><code>sum(grossdebitvolume) + sum(grosscreditvolume)</code> — total dollar flow in and out of accounts</td>
+          </tr>
+          <tr>
+            <td class="col-name">DepositTransactions</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Sum of transaction count across all subproducts</td>
+          </tr>
+          <tr>
+            <td class="col-name">EverydayDepositTransactions</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Sum of transaction count for EVERYDAY subproduct only</td>
+          </tr>
+          <tr>
+            <td class="col-name">OpenSavingsAccounts</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Distinct HISA or CASH accounts with <code>accountstatus = 'OPEN'</code> at EOM</td>
+          </tr>
+          <tr>
+            <td class="col-name">ActiveSavingsAccounts</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Distinct HISA or CASH accounts with <code>isdepositactive = true</code> at EOM</td>
+          </tr>
+          <tr>
+            <td class="col-name">SavingsDepositTransactions</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Sum of transaction count for HISA and CASH subproducts only</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- HISA TIERS -->
+    <div class="section s-hisa">
+      <div class="section-header">HISA Tier Metrics <span class="badge badge-warn">Tier 1–3 always zero — see note above</span></div>
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Tier Condition (at EOM, OPEN, active)</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="col-name">Tier1HISABalance</td>
+            <td class="col-type">decimal</td>
+            <td class="col-logic">Sum of balance where <code>tier = '1'</code> (balance &lt; $5,000) — always 0 for HISA</td>
+          </tr>
+          <tr>
+            <td class="col-name">Tier1HISACustomers</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Distinct customers where <code>tier = '1'</code> — always 0 for HISA</td>
+          </tr>
+          <tr>
+            <td class="col-name">Tier2HISABalance</td>
+            <td class="col-type">decimal</td>
+            <td class="col-logic">Sum of balance where <code>tier = '2'</code> ($5,000 ≤ balance &lt; $20,000) — always 0 for HISA</td>
+          </tr>
+          <tr>
+            <td class="col-name">Tier2HISACustomers</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Distinct customers where <code>tier = '2'</code> — always 0 for HISA</td>
+          </tr>
+          <tr>
+            <td class="col-name">Tier3HISABalance</td>
+            <td class="col-type">decimal</td>
+            <td class="col-logic">Sum of balance where <code>tier = '3'</code> ($20,000 ≤ balance &lt; $50,000) — always 0 for HISA</td>
+          </tr>
+          <tr>
+            <td class="col-name">Tier3HISACustomers</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Distinct customers where <code>tier = '3'</code> — always 0 for HISA</td>
+          </tr>
+          <tr>
+            <td class="col-name">Tier4HISABalance</td>
+            <td class="col-type">decimal</td>
+            <td class="col-logic">Sum of balance where <code>tier = '4'</code> (all remaining) — captures entire active HISA population</td>
+          </tr>
+          <tr>
+            <td class="col-name">Tier4HISACustomers</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Distinct customers where <code>tier = '4'</code> — captures entire active HISA population</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- CASH TIERS -->
+    <div class="section s-cash">
+      <div class="section-header">CASH Tier Metrics</div>
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Tier Condition (at EOM, OPEN, active)</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="col-name">Tier1CashBalance</td>
+            <td class="col-type">decimal</td>
+            <td class="col-logic">Sum of balance where <code>tier = '1'</code> — balance &lt; $5,000</td>
+          </tr>
+          <tr>
+            <td class="col-name">Tier1CashCustomers</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Distinct customers where <code>tier = '1'</code></td>
+          </tr>
+          <tr>
+            <td class="col-name">Tier2CashBalance</td>
+            <td class="col-type">decimal</td>
+            <td class="col-logic">Sum of balance where <code>tier = '2'</code> — $5,000 ≤ balance &lt; $20,000</td>
+          </tr>
+          <tr>
+            <td class="col-name">Tier2CashCustomers</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Distinct customers where <code>tier = '2'</code></td>
+          </tr>
+          <tr>
+            <td class="col-name">Tier3CashBalance</td>
+            <td class="col-type">decimal</td>
+            <td class="col-logic">Sum of balance where <code>tier = '3'</code> — $20,000 ≤ balance &lt; $50,000</td>
+          </tr>
+          <tr>
+            <td class="col-name">Tier3CashCustomers</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Distinct customers where <code>tier = '3'</code></td>
+          </tr>
+          <tr>
+            <td class="col-name">Tier4CashBalance</td>
+            <td class="col-type">decimal</td>
+            <td class="col-logic">Sum of balance where <code>tier = '4'</code> — balance ≥ $50,000</td>
+          </tr>
+          <tr>
+            <td class="col-name">Tier4CashCustomers</td>
+            <td class="col-type">integer</td>
+            <td class="col-logic">Distinct customers where <code>tier = '4'</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PEOPLES BALANCE -->
+    <div class="section s-peop">
+      <div class="section-header">Peoples Balance Proxy</div>
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Logic</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="col-name">Peoples_Balance</td>
+            <td class="col-type">decimal</td>
+            <td class="col-logic">Sum of <code>depositbalance</code> at EOM for <code>subproductname IN ('EVERYDAY', 'HISA')</code> — approximates balances held at Peoples Trust; excludes CASH</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PREPAID FEES (earltransaction CTE) -->
+    <div class="section s-fees">
+      <div class="section-header">Prepaid Fee Metrics — from earltransaction CTE</div>
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Logic</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="col-name" colspan="3" style="background:#fff5f0;color:#c2410c;font-size:11px;padding:7px 14px;">
+              Source: <code>analytics.earl.earl_transaction</code> where <code>status = 'CONFIRMED'</code> and <code>subproductname = 'EVERYDAY'</code>. Values are <strong>negated</strong> (revenue sign convention — expenses positive).
+            </td>
+          </tr>
+          <tr>
+            <td class="col-name">RushReplacementCardFeesEveryday</td>
+            <td class="col-type">decimal</td>
+            <td class="col-logic">Negated sum of <code>actualamountdollars</code> where <code>feetype = 'RUSH_REPLACEMENT_CARD_FEE'</code> — fee revenue from expedited card replacements on EVERYDAY accounts</td>
+          </tr>
+          <tr>
+            <td class="col-name">perkRevenueEveryday</td>
+            <td class="col-type">decimal</td>
+            <td class="col-logic">Negated sum of <code>actualamountdollars</code> for transactions in categories <code>NEO_STORE_PURCHASE</code>, <code>NEO_STORE_PURCHASE_REFUND</code>, <code>ADDON_PURCHASE</code> — perk and add-on purchase revenue on EVERYDAY accounts</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TRUST BALANCES -->
+    <div class="section s-trust">
+      <div class="section-header">Trust Account Balances — from trustbalances CTE</div>
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Logic</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="col-name" colspan="3" style="background:#f0f4fb;color:#1a4a8a;font-size:11px;padding:7px 14px;">
+              Source: <code>analytics.business_reports.trust_account_balances</code>, joined to <code>earlaccount</code> on <code>account_id</code> + <code>snapshot_date = endofmonthdate_</code>. Represents settled balances held at each bank partner at EOM.
+            </td>
+          </tr>
+          <tr>
+            <td class="col-name">GB_SettledBalance</td>
+            <td class="col-type">decimal</td>
+            <td class="col-logic">Settled balance at <strong>Olympia General Bank</strong> (<code>bank_partner = 'OLYMPIA_GENERAL_BANK'</code>)</td>
+          </tr>
+          <tr>
+            <td class="col-name">IFCU_SettledBalance</td>
+            <td class="col-type">decimal</td>
+            <td class="col-logic">Settled balance at <strong>Olympia IFCU</strong> (<code>bank_partner = 'OLYMPIA_IFCU'</code>)</td>
+          </tr>
+          <tr>
+            <td class="col-name">Scotia_SettledBalance</td>
+            <td class="col-type">decimal</td>
+            <td class="col-logic">Settled balance at <strong>Olympia Scotia</strong> (<code>bank_partner = 'OLYMPIA_SCOTIA'</code>)</td>
+          </tr>
+          <tr>
+            <td class="col-name">TD_SettledBalance</td>
+            <td class="col-type">decimal</td>
+            <td class="col-logic">Settled balance at <strong>NEO TD</strong> (<code>bank_partner = 'NEO_TD'</code>)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div><!-- /body -->
+</div><!-- /page -->
+</body>
+</html>
