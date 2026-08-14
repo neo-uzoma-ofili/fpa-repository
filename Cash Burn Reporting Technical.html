@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cash Burn Reporting Strategy — Neo FP&amp;A</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    body {
+      background: #f4f6fb;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: #1a1a2e;
+      line-height: 1.6;
+    }
+
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 20px 48px;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: linear-gradient(135deg, #0b2545 0%, #163c73 60%, #1e4d8c 100%);
+      border-radius: 16px;
+      padding: 40px 44px;
+      margin-bottom: 24px;
+      color: white;
+    }
+
+    .header-tag {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.85);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+    }
+
+    .header h1 {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+
+    .header .overview {
+      font-size: 13.5px;
+      color: rgba(255,255,255,0.78);
+      max-width: 840px;
+      line-height: 1.7;
+    }
+
+    /* ── Todo card ── */
+    .todos-card {
+      background: white;
+      border-radius: 12px;
+      padding: 22px 28px;
+      margin-bottom: 20px;
+      border-left: 4px solid #0b2545;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+
+    .todos-card h3 {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.1px;
+      color: #0b2545;
+      margin-bottom: 14px;
+    }
+
+    .todos-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+
+    .todo-checkbox {
+      width: 17px;
+      height: 17px;
+      border: 2px solid #c0cdd8;
+      border-radius: 4px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .todo-content {
+      flex: 1;
+      font-size: 13px;
+      color: #374151;
+    }
+
+    .todo-id {
+      display: inline-block;
+      background: #f1f5f9;
+      color: #64748b;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 4px;
+      margin-right: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+
+    .badge-pending {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 10px;
+      margin-left: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    /* ── Section cards ── */
+    .section-card {
+      background: white;
+      border-radius: 12px;
+      padding: 28px 32px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+
+    .section-card.blue   { border-top: 4px solid #1557b0; }
+    .section-card.green  { border-top: 4px solid #1e7e34; }
+    .section-card.orange { border-top: 4px solid #d97706; }
+    .section-card.purple { border-top: 4px solid #6a1b9a; }
+    .section-card.teal   { border-top: 4px solid #0d6e7a; }
+    .section-card.navy   { border-top: 4px solid #0b2545; }
+    .section-card.red    { border-top: 4px solid #b91c1c; }
+
+    .section-num {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+    .section-card.blue   .section-num { color: #1557b0; }
+    .section-card.green  .section-num { color: #1e7e34; }
+    .section-card.orange .section-num { color: #b45309; }
+    .section-card.purple .section-num { color: #6a1b9a; }
+    .section-card.teal   .section-num { color: #0d6e7a; }
+    .section-card.navy   .section-num { color: #0b2545; }
+    .section-card.red    .section-num { color: #b91c1c; }
+
+    .section-card h2 {
+      font-size: 19px;
+      font-weight: 700;
+      color: #0b2545;
+      margin-bottom: 16px;
+    }
+
+    .section-card h3 {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #0b2545;
+      margin: 20px 0 9px;
+    }
+
+    .section-card h4 {
+      font-size: 13px;
+      font-weight: 700;
+      color: #374151;
+      margin: 14px 0 7px;
+    }
+
+    p {
+      font-size: 13.5px;
+      color: #374151;
+      margin-bottom: 10px;
+    }
+
+    /* ── Tables ── */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    thead tr {
+      background: #f1f5f9;
+    }
+
+    th {
+      text-align: left;
+      padding: 8px 12px;
+      font-weight: 700;
+      color: #0b2545;
+      border-bottom: 2px solid #e2e8f0;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 7px 12px;
+      border-bottom: 1px solid #e8edf3;
+      color: #374151;
+      vertical-align: top;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+
+    td.yes  { color: #15803d; font-weight: 600; }
+    td.gap  { color: #dc2626; }
+    td.none { color: #dc2626; font-weight: 600; }
+
+    /* ── Code ── */
+    code {
+      background: #f1f5f9;
+      color: #0b2545;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+
+    pre {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 16px 20px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      overflow-x: auto;
+      margin: 12px 0;
+      line-height: 1.65;
+    }
+
+    pre code {
+      background: none;
+      color: inherit;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    /* ── Lists ── */
+    ul, ol {
+      padding-left: 20px;
+      margin-bottom: 10px;
+    }
+
+    li {
+      font-size: 13.5px;
+      color: #374151;
+      margin-bottom: 5px;
+    }
+
+    /* ── Alert tiers ── */
+    .alert-tier {
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 12px 0;
+    }
+
+    .alert-tier.tier1 { background: #fef5f5; border-left: 4px solid #b91c1c; }
+    .alert-tier.tier2 { background: #fffbeb; border-left: 4px solid #d97706; }
+    .alert-tier.tier3 { background: #eff6ff; border-left: 4px solid #2563eb; }
+
+    .tier-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      margin-bottom: 10px;
+    }
+    .tier1 .tier-label { color: #b91c1c; }
+    .tier2 .tier-label { color: #b45309; }
+    .tier3 .tier-label { color: #1d4ed8; }
+
+    /* ── Mermaid ── */
+    .mermaid-wrap {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 20px 16px;
+      margin: 14px 0;
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    /* ── Callout ── */
+    .callout {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 9px;
+      padding: 14px 18px;
+      margin: 12px 0;
+      font-size: 13px;
+      color: #1e3a5f;
+    }
+
+    .callout.green {
+      background: #f0fdf4;
+      border-color: #86efac;
+      color: #14532d;
+    }
+
+    /* ── Deliverables ── */
+    .deliverable-item {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 12px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .deliverable-item:last-child { border-bottom: none; }
+
+    .deliverable-num {
+      width: 27px;
+      height: 27px;
+      background: linear-gradient(135deg, #0b2545, #1557b0);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .deliverable-body strong {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0b2545;
+      margin-bottom: 2px;
+    }
+
+    .deliverable-body p {
+      font-size: 12.5px;
+      color: #64748b;
+      margin: 0;
+    }
+
+    /* ── Misc ── */
+    strong { font-weight: 700; }
+    em     { font-style: italic; }
+
+    a { color: #1557b0; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .rec-badge {
+      background: #d1fae5;
+      color: #065f46;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 10px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 28px 0 8px;
+      font-size: 11.5px;
+      color: #94a3b8;
+    }
+
+    /* ── Flow diagram ── */
+    .flow-diagram {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      padding: 20px 0 8px;
+    }
+
+    .flow-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 16px 32px 18px;
+      background: #f8fafc;
+      width: 100%;
+      max-width: 560px;
+      gap: 0;
+    }
+
+    .flow-group-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      margin-bottom: 14px;
+      align-self: flex-start;
+    }
+
+    .flow-node {
+      background: white;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 9px 20px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #1e293b;
+      text-align: center;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .flow-node-highlight {
+      border-color: #0d9488;
+      background: #f0fdfa;
+      color: #134e4a;
+      font-weight: 700;
+    }
+
+    .flow-arrow {
+      color: #0d9488;
+      font-size: 16px;
+      line-height: 1;
+      margin: 6px 0;
+    }
+
+    .flow-connector {
+      color: #0d9488;
+      font-size: 18px;
+      line-height: 1;
+      margin: 8px 0;
+    }
+
+    .flow-group-outputs {
+      max-width: 700px;
+    }
+
+    .flow-outputs-row {
+      display: flex;
+      justify-content: space-around;
+      width: 100%;
+      max-width: 600px;
+      margin-bottom: 4px;
+    }
+
+    .flow-arrow-col {
+      color: #0d9488;
+      font-size: 16px;
+      flex: 1;
+      text-align: center;
+    }
+
+    .flow-outputs-nodes {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .flow-outputs-nodes .flow-node {
+      max-width: none;
+      flex: 1;
+      font-size: 12.5px;
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-tag">Neo FP&amp;A — Strategy Doc</div>
+    <h1>Cash Burn, Runway &amp; Op Breakeven<br>Strategic Reporting Plan</h1>
+    <p class="overview">A strategic recommendation to improve Neo FP&amp;A reporting on cash burn, runway, and operating breakeven — defining metrics from the existing forecast model, tiered reporting cadences for board/leadership/FP&amp;A, an alert playbook modeled on fintech best practices, and a build-vs-buy tool landscape. No implementation in this phase.</p>
+  </div>
+
+  <!-- Todos -->
+  <div class="todos-card">
+    <h3>Open Tasks</h3>
+    <div class="todos-list">
+      <div class="todo-item">
+        <div class="todo-checkbox"></div>
+        <div class="todo-content">
+          <span class="todo-id">metric-charter</span>
+          Draft Metric Charter Confluence page — gross/net burn, dynamic runway, operating breakeven (R241) vs cash breakeven with Neo row references (R241, R240/R315, R285, R292, R325, R334)
+          <span class="badge-pending">Pending</span>
+        </div>
+      </div>
+      <div class="todo-item">
+        <div class="todo-checkbox"></div>
+        <div class="todo-content">
+          <span class="todo-id">reporting-tiers</span>
+          Design Reporting Tier Matrix — board 1-pager, leadership monthly pack, FP&amp;A close checklist with cadence and owners
+          <span class="badge-pending">Pending</span>
+        </div>
+      </div>
+      <div class="todo-item">
+        <div class="todo-checkbox"></div>
+        <div class="todo-content">
+          <span class="todo-id">alert-playbook</span>
+          Write Alert Playbook — Tier 1/2/3 thresholds, escalation paths, recommended Slack channel and owners
+          <span class="badge-pending">Pending</span>
+        </div>
+      </div>
+      <div class="todo-item">
+        <div class="todo-checkbox"></div>
+        <div class="todo-content">
+          <span class="todo-id">tool-memo</span>
+          Produce Tool Decision Memo — extend in-house (Prism + Sheets) vs buy (Float/Runway/Mosaic) with recommendation
+          <span class="badge-pending">Pending</span>
+        </div>
+      </div>
+      <div class="todo-item">
+        <div class="todo-checkbox"></div>
+        <div class="todo-content">
+          <span class="todo-id">board-template</span>
+          Wireframe Board Liquidity Slide template — runway headline, burn bridge, breakeven date, scenario table sourced from Prism
+          <span class="badge-pending">Pending</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Current State -->
+  <div class="section-card navy">
+    <div class="section-num">Current State</div>
+    <h2>Assessment</h2>
+    <p>Neo already has strong <strong>forecast iteration analysis</strong> but not a packaged <strong>liquidity operating system</strong>:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Capability</th><th>Exists today</th><th>Gap</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Available Cash (R325) bridge</td>
+            <td class="yes">Yes — Prism <code>available_cash_bridge.py</code></td>
+            <td class="gap">Not surfaced as a standing runway metric; used ad hoc per forecast bridge</td>
+          </tr>
+          <tr>
+            <td>EBTDA / Adj. EBTDA decomposition</td>
+            <td class="yes">Yes — Prism bridge + variance-analysis-narrative</td>
+            <td class="gap">No explicit "op breakeven month" tracking</td>
+          </tr>
+          <tr>
+            <td>Monthly AvF narratives</td>
+            <td class="yes">Yes — Confluence <a href="https://neofinancial.atlassian.net/wiki/spaces/FPA/pages/2011299963/Variance+Analysis">Variance Analysis</a></td>
+            <td class="gap">Focused on program P&amp;L, not cash burn/runway</td>
+          </tr>
+          <tr>
+            <td>Covenant / liquidity lines</td>
+            <td class="yes">Yes — R322 (revolving), R324 (covenant lock), R334 (min liquidity) in model</td>
+            <td class="gap">No automated threshold alerts</td>
+          </tr>
+          <tr>
+            <td>13-week direct cash forecast</td>
+            <td class="none">No</td>
+            <td class="gap">Industry standard for fintech treasury; missing</td>
+          </tr>
+          <tr>
+            <td>Dedicated burn/runway Confluence pages</td>
+            <td class="none">No</td>
+            <td class="gap">No canonical definitions or board slide</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <strong>Key model anchors</strong> (R-label convention from Prism / corporate forecast model):
+      <ul style="margin-top: 8px; margin-bottom: 0;">
+        <li><strong>R223</strong> — Gross Margin (program economics, Layer 4 P&amp;L)</li>
+        <li><strong>R240 / R315</strong> — EBTDA (Layer 4 / Layer 7 bridge; covenant-relevant; feeds R325 bridge) — <em>not</em> the operating breakeven metric</li>
+        <li><strong>R241</strong> — Operating Margin / Operating Profit (R240 + perf marketing R225 + brand marketing R226 + STIP R234) — <strong>canonical operating breakeven metric</strong> (~Aug '27 OKR)</li>
+        <li><strong>R285</strong> — Total Operating Cash Flow (Layer 6)</li>
+        <li><strong>R292</strong> — Total Investing Cash Flows (Layer 6) — <em>not</em> Contribution Margin</li>
+        <li><strong>R300</strong> — Total Financing Cash Flow (Layer 6)</li>
+        <li><strong>R301</strong> — Total Δ Cash (Layer 6) — <em>not</em> Adj. EBTDA</li>
+        <li><strong>R305</strong> — Ending Cash (Layer 6)</li>
+        <li><strong>R325</strong> — Available Cash Ops (primary runway numerator — includes covenant constraints)</li>
+        <li><strong>R334</strong> — Min Liquidity Requirement (effective runway floor)</li>
+      </ul>
+      <p style="margin-top:10px; margin-bottom:0; font-size:12px; color:#374151;"><strong>Note:</strong> The variance-analysis skill and <code>output</code> tab use different row numbering than R-labels (e.g. output row 155 ≠ R241). <strong>Operating breakeven = R241</strong>, not output row 155. The Metric Charter should use R-labels as the canonical source of truth, consistent with Prism.</p>
+    </div>
+
+    <div class="flow-diagram">
+      <!-- Layer 4 P&L -->
+      <div class="flow-group">
+        <div class="flow-group-label">Layer 4 P&amp;L</div>
+        <div class="flow-node">R223 Gross Margin</div>
+        <div class="flow-arrow">▼</div>
+        <div class="flow-node">R240 EBTDA</div>
+        <div class="flow-arrow">▼</div>
+        <div class="flow-node flow-node-highlight">R241 Operating Margin</div>
+      </div>
+      <div class="flow-connector">▼</div>
+      <!-- Layer 6 Cash Flow -->
+      <div class="flow-group">
+        <div class="flow-group-label">Layer 6 Cash Flow</div>
+        <div class="flow-node">R285 Total Operating Cash Flow</div>
+        <div class="flow-arrow">▼</div>
+        <div class="flow-node">R292 Total Investing Cash Flows</div>
+        <div class="flow-arrow">▼</div>
+        <div class="flow-node">R300 Total Financing Cash Flow</div>
+        <div class="flow-arrow">▼</div>
+        <div class="flow-node">R305 Ending Cash</div>
+      </div>
+      <div class="flow-connector">▼</div>
+      <!-- Layer 8 Available Cash -->
+      <div class="flow-group">
+        <div class="flow-group-label">Layer 8 Available Cash</div>
+        <div class="flow-node">R325 Available Cash Ops</div>
+      </div>
+      <div class="flow-connector">▼</div>
+      <!-- Reporting Outputs -->
+      <div class="flow-group flow-group-outputs">
+        <div class="flow-group-label">Reporting Outputs</div>
+        <div class="flow-outputs-row">
+          <div class="flow-arrow-col">▼</div>
+          <div class="flow-arrow-col">▼</div>
+          <div class="flow-arrow-col">▼</div>
+        </div>
+        <div class="flow-outputs-nodes">
+          <div class="flow-node">Net Cash Burn</div>
+          <div class="flow-node">Dynamic Runway</div>
+          <div class="flow-node">Operating Breakeven Month</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 1: Metric Charter -->
+  <div class="section-card blue">
+    <div class="section-num">Section 1</div>
+    <h2>Metric Charter — Canonical Definitions</h2>
+    <p>Publish a single <strong>Metric Charter</strong> page in Confluence (parent: FP&amp;A Variance Analysis) so board, leadership, and FP&amp;A use the same numbers.</p>
+
+    <h3>1a. Cash Burn Rate</h3>
+    <p>Define <strong>three burn variants</strong> — fintechs that confuse these create board-level distrust:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Metric</th><th>Definition (Neo-aligned)</th><th>Source rows</th><th>Use case</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Gross burn</strong></td>
+            <td>Total corporate cash operating outflows in period</td>
+            <td>Salaries (R233) + Marketing (R229) + Other Exp (R236) + Int Exp (R231/R232) + Fraud (R238) + program variable costs (R214–R220)</td>
+            <td>Headcount / cost discipline</td>
+          </tr>
+          <tr>
+            <td><strong>Net burn</strong></td>
+            <td>Operating cash outflows net of inflows</td>
+            <td>R285 TOTAL OCF (negative = net cash burn)</td>
+            <td>Primary runway driver</td>
+          </tr>
+          <tr>
+            <td><strong>EBTDA burn</strong></td>
+            <td>EBTDA (R240 / R315) when negative = cash-consuming at P&amp;L level</td>
+            <td>R240 / R315</td>
+            <td>Covenant / cash-bridge context; not op breakeven</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>Calculation rules:</h4>
+    <ul>
+      <li>Use <strong>trailing 3-month average</strong> for headline net burn — single-month burn is distorted by timing (standard at Series B+ fintechs).</li>
+      <li>Report <strong>gross and net</strong> side by side; never headline only one.</li>
+      <li>Separate <strong>corporate entity burn</strong> from <strong>program gross margin</strong> (R223) — Neo's lending/spend/banking programs can be GM-positive while corporate is still burning.</li>
+    </ul>
+
+    <h3>1b. Runway</h3>
+    <p><strong>Do not use</strong> <code>cash ÷ last month's burn</code>. Use <strong>dynamic runway</strong>:</p>
+
+    <pre><code>Runway(month t) = months until R325(t+n) &lt; R334(t+n)
+                  OR R325 hits policy floor
+
+Where R325(t+n) and R334(t+n) come from the active forecast
+iteration (e.g. F07'26), rolled forward monthly.</code></pre>
+
+    <p>Report <strong>three runway figures</strong> on every pack:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Runway type</th><th>Method</th><th>Audience</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Base runway</strong></td><td>Active forecast, base case</td><td>Board slide</td></tr>
+          <tr><td><strong>Stress runway</strong></td><td>Downside scenario (−X% CM, +Y% OpEx)</td><td>Leadership</td></tr>
+          <tr><td><strong>Covenant runway</strong></td><td>Months until R325 &lt; R334</td><td>Treasury / FP&amp;A</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Also report <strong>runway delta vs prior forecast</strong> (e.g. "−4.2 months since F06 → F07") — Prism's R325 bridge already explains <em>why</em>; the charter links the bridge to the headline number.</p>
+
+    <h3>1c. Operating Breakeven</h3>
+    <p><strong>Canonical metric: R241 (Operating Margin / Operating Profit).</strong> This is the ~Aug '27 board OKR. Do <strong>not</strong> use R240/R315 (EBTDA) or <code>output</code> tab row 155 — those are different calculations and will give false breakeven signals.</p>
+    <p><strong>R241 definition</strong> (from F08 model): R240 (EBTDA) plus add-backs for Performance Marketing (R225), Brand Marketing (R226), and STIP (R234). In plain terms: corporate profitability after adding back growth marketing and variable comp, but before below-EBTDA items (non-cash, PCL, etc.).</p>
+    <p><strong>Why R240/R315 ≠ breakeven:</strong> Program bridge rows (R309–R314) can show positive program EBTDA while R313 CORP remains deeply negative. R240/R315 also exclude the marketing add-backs that define operating margin. Example — F08 Jul-26: R309 RAIM (+$3.5M) and R310 SPEND (+$3.0M) are positive, but <strong>R241 is still −$4.0M</strong> — not breakeven.</p>
+
+    <p>Define <strong>two breakeven milestones</strong>:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Milestone</th><th>Definition</th><th>Source row</th><th>Signal</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Operating breakeven</strong></td>
+            <td>First month <strong>R241 ≥ 0</strong>, sustained 3 consecutive months</td>
+            <td>R241</td>
+            <td>Board OKR (~Aug '27); primary headline</td>
+          </tr>
+          <tr>
+            <td><strong>Cash-flow breakeven</strong></td>
+            <td>First month <strong>R285 (Total Operating Cash Flow) ≥ 0</strong>, sustained 3 consecutive months</td>
+            <td>R285</td>
+            <td>Self-funding operations (separate from P&amp;L breakeven)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>Secondary context (not breakeven triggers):</h4>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Metric</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td>R240 / R315 (EBTDA)</td><td>Covenant monitoring, R325 cash-bridge driver</td></tr>
+          <tr><td>R223 (Gross Margin)</td><td>Program economics; can be positive well before R241 turns</td></tr>
+          <tr><td>output row 155</td><td>Legacy/export label — do not use for breakeven logic</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Track <strong>breakeven month</strong> as the first month R241 crosses zero and stays ≥ 0 for 3 months. Report the <strong>delta in breakeven month</strong> between F(t-1) and F(t) alongside the R325 bridge.</p>
+  </div>
+
+  <!-- Section 2: Reporting Architecture -->
+  <div class="section-card green">
+    <div class="section-num">Section 2</div>
+    <h2>Tiered Reporting Architecture</h2>
+
+    <h3>Tier 1 — Board / Investors &nbsp;<small style="font-weight:400;color:#64748b;font-size:13px;">monthly close + quarterly deep-dive</small></h3>
+    <p><strong>Deliverable:</strong> 1-page liquidity appendix to board pack.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Section</th><th>Content</th><th>Source</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Headline</strong></td><td>R325 today, base runway (months), Δ vs prior forecast</td><td>Forecast <code>output</code> tab</td></tr>
+          <tr><td><strong>Burn summary</strong></td><td>Trailing 3M gross/net burn, burn multiple if applicable</td><td>Derived from Layer 6</td></tr>
+          <tr><td><strong>Runway bridge</strong></td><td>Waterfall: prior R325 → EBITDA → WC → facilities → covenant → current R325</td><td>Prism bridge (existing)</td></tr>
+          <tr><td><strong>Op breakeven</strong></td><td>Current R241 breakeven month + Δ vs prior iteration</td><td>R241 scan (primary); R285 for cash breakeven</td></tr>
+          <tr><td><strong>Scenario table</strong></td><td>Base / downside / upside runway</td><td>Forecast scenarios</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>Cadence:</strong> Locked mid-month after close; presented at next board meeting.</p>
+
+    <h3>Tier 2 — Executive Leadership &nbsp;<small style="font-weight:400;color:#64748b;font-size:13px;">weekly + monthly</small></h3>
+
+    <h4>Weekly (new — highest ROI gap):</h4>
+    <ul>
+      <li><strong>13-week direct cash forecast</strong> — receipts and disbursements by week (payroll by pay date, not monthly smooth). Roll forward every Monday.</li>
+      <li>Closing cash + flag if any week drops below <strong>operating reserve</strong> (= next payroll + 1 month rent + quarterly tax accrual).</li>
+      <li>This is what Chime, Ramp-stage companies, and treasury teams at growth fintechs run — separate from the monthly corporate model.</li>
+    </ul>
+
+    <h4>Monthly:</h4>
+    <ul>
+      <li>Burn vs plan (AvF on net burn drivers)</li>
+      <li>Runway trajectory chart (R325 by month, 18-month horizon)</li>
+      <li>"3 things that moved runway" — reuse Prism executive summary format</li>
+      <li>Covenant proximity: R325 vs R334 spread</li>
+    </ul>
+
+    <h3>Tier 3 — FP&amp;A Internal &nbsp;<small style="font-weight:400;color:#64748b;font-size:13px;">close + forecast cycle</small></h3>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Trigger</th><th>Output</th><th>Tool</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Month close</td><td>AvF on burn drivers (extend existing variance skill scope)</td><td>variance-analysis-narrative</td></tr>
+          <tr><td>Forecast iteration (F(t) publish)</td><td>R325 bridge + runway delta + breakeven shift</td><td>Prism bridge mode</td></tr>
+          <tr><td>MoM actuals shift</td><td>act_act_variance on OpEx + cash items</td><td>Prism mom mode</td></tr>
+          <tr><td>Covenant review</td><td>R324/R322/R334 stress test</td><td>Forecast model</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Section 3: Alert Playbook -->
+  <div class="section-card red">
+    <div class="section-num">Section 3</div>
+    <h2>Alert Playbook — Fintech Best Practices</h2>
+    <p>Modeled on what Runway, Finmark, Mosaic, and treasury teams at growth fintechs implement. Recommend <strong>Slack-based alerts</strong> to <code>#fpa-liquidity</code> (or equivalent) with severity tiers:</p>
+
+    <div class="alert-tier tier1">
+      <div class="tier-label">Tier 1 — Immediate (same day)</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Alert</th><th>Threshold</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Min liquidity breach (forecast)</td>
+              <td>R325 &lt; R334 in any forward month</td>
+              <td>Escalate to CFO + treasury</td>
+            </tr>
+            <tr>
+              <td>Weekly cash crunch</td>
+              <td>13-week forecast: any week ending cash &lt; operating reserve</td>
+              <td>Review disbursement timing</td>
+            </tr>
+            <tr>
+              <td>Large unplanned outflow</td>
+              <td>Single transaction > $X (set with treasury)</td>
+              <td>Confirm against forecast</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="alert-tier tier2">
+      <div class="tier-label">Tier 2 — Weekly review</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Alert</th><th>Threshold</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Burn spike</td>
+              <td>Trailing 30-day net burn > 120% of trailing 90-day avg</td>
+              <td>FP&amp;A investigates drivers</td>
+            </tr>
+            <tr>
+              <td>Cash forecast variance</td>
+              <td>Actual weekly cash vs 13-week forecast > 10%</td>
+              <td>Recalibrate collection/payment assumptions</td>
+            </tr>
+            <tr>
+              <td>Runway compression</td>
+              <td>Base runway dropped > 1 month vs prior week</td>
+              <td>Update leadership summary</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="alert-tier tier3">
+      <div class="tier-label">Tier 3 — Monthly / per forecast iteration</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Alert</th><th>Threshold</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Runway delta</td>
+              <td>> 30 days change vs prior forecast iteration</td>
+              <td>Publish Prism bridge</td>
+            </tr>
+            <tr>
+              <td>Op breakeven shift</td>
+              <td>R241 breakeven month moved > 2 quarters</td>
+              <td>Leadership narrative</td>
+            </tr>
+            <tr>
+              <td>OpEx category overspend</td>
+              <td>Any category > 110% of plan for 2 consecutive months</td>
+              <td>Department review</td>
+            </tr>
+            <tr>
+              <td>DSO / collections drift</td>
+              <td>Receivables collection consistently late vs model</td>
+              <td>Adjust cash timing assumptions</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="callout green">
+      <strong>Implementation note (future phase):</strong> Alerts can be lightweight — Google Apps Script on the forecast sheet + Slack webhook, or a scheduled Prism/Sheets job. No need for a $20k/yr platform to start.
+    </div>
+  </div>
+
+  <!-- Section 4: Process & Cadence -->
+  <div class="section-card purple">
+    <div class="section-num">Section 4</div>
+    <h2>Process &amp; Cadence</h2>
+
+    <div class="mermaid-wrap">
+      <div class="mermaid">
+gantt
+    title FPA Liquidity Reporting Cadence
+    dateFormat YYYY-MM-DD
+    axisFormat %b-%Y
+
+    section Weekly
+    13-Week Cash Roll         :w1, 2026-08-18, 1d
+    Cash Variance Review      :w2, 2026-08-18, 1d
+
+    section Monthly
+    Month Close - Burn AvF    :m1, 2026-09-01, 5d
+    Runway Dashboard          :m2, 2026-09-08, 2d
+    Leadership Pack           :m3, 2026-09-10, 1d
+
+    section Per Forecast
+    Prism Bridge              :f1, 2026-09-15, 2d
+    Breakeven Update          :f2, 2026-09-17, 1d
+
+    section Quarterly
+    Scenario Refresh          :q1, 2026-10-01, 5d
+    Board Liquidity Slide     :q2, 2026-10-08, 2d
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Cadence</th><th>Activity</th><th>Owner</th><th>Output</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Weekly</strong></td><td>13-week cash roll-forward + variance</td><td>FP&amp;A / Treasury</td><td>Internal cash position</td></tr>
+          <tr><td><strong>Monthly</strong></td><td>Burn AvF + runway dashboard refresh</td><td>FP&amp;A</td><td>Leadership pack</td></tr>
+          <tr><td><strong>Per forecast iter</strong></td><td>Prism R325 bridge + breakeven update</td><td>FP&amp;A</td><td>Confluence bridge page</td></tr>
+          <tr><td><strong>Quarterly</strong></td><td>Scenario refresh (base/downside/upside)</td><td>FP&amp;A + CFO</td><td>Board liquidity appendix</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Section 5: Tool Landscape -->
+  <div class="section-card teal">
+    <div class="section-num">Section 5</div>
+    <h2>Tool Landscape — Build vs Buy</h2>
+    <p>Given Neo's existing Prism + forecast model sophistication, recommend a <strong>hybrid: extend in-house first, evaluate buy only for 13-week cash automation</strong>.</p>
+
+    <h3>Option A — Extend existing stack <span class="rec-badge">Recommended Phase 1</span></h3>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Need</th><th>Approach</th><th>Effort</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Runway / burn dashboard</td>
+            <td>New <code>Dashboard</code> tab in forecast model pulling R325, R240/R315, R285–R305</td>
+            <td>Low</td>
+          </tr>
+          <tr>
+            <td>Board slide</td>
+            <td>Confluence template + Prism bridge embed</td>
+            <td>Low</td>
+          </tr>
+          <tr>
+            <td>13-week cash</td>
+            <td>New Google Sheet (direct method) fed by treasury actuals</td>
+            <td>Medium</td>
+          </tr>
+          <tr>
+            <td>Alerts</td>
+            <td>Apps Script thresholds → Slack</td>
+            <td>Low–Medium</td>
+          </tr>
+          <tr>
+            <td>Breakeven tracker</td>
+            <td>Formula scanning R241 sign change by month (3-month sustained rule); R285 for cash breakeven</td>
+            <td>Low</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>Advantage:</strong> Reuses R325 covenant logic, Prism bridges, and existing forecast iterations. No new vendor, no data duplication.</p>
+
+    <h3>Option B — Third-party platforms &nbsp;<small style="font-weight:400;color:#64748b;font-size:13px;">evaluate if 13-week cash becomes unsustainable manually</small></h3>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tool</th><th>Best for</th><th>Strengths</th><th>Weakness for Neo</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Runway</strong></td>
+            <td>Seed–Series B, real-time cash visibility</td>
+            <td>Fast setup, scenario planning, burn alerts</td>
+            <td>Duplicates Prism; may not handle fintech covenant/R325 complexity</td>
+          </tr>
+          <tr>
+            <td><strong>Mosaic</strong> (Lucanet)</td>
+            <td>Series B+, board-ready viz</td>
+            <td>Excellent burn bridge charts, proactive alerts</td>
+            <td>~$20k/yr; enterprise GTM; overkill if Prism exists</td>
+          </tr>
+          <tr>
+            <td><strong>Finmark</strong></td>
+            <td>SaaS startups</td>
+            <td>Runway warnings, milestone alerts, Slack integration</td>
+            <td>SaaS-centric; weak on lending/banking program economics</td>
+          </tr>
+          <tr>
+            <td><strong>Float</strong></td>
+            <td>13-week cash focus</td>
+            <td>Purpose-built weekly cash forecasting</td>
+            <td>Doesn't replace corporate forecast model</td>
+          </tr>
+          <tr>
+            <td><strong>Cube</strong></td>
+            <td>Excel/Sheets-native FP&amp;A</td>
+            <td>Keeps models in Sheets, adds governance</td>
+            <td>Adds layer on top of already-mature Sheets model</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <strong>Recommendation:</strong> Stay in-house for burn/runway/breakeven <strong>reporting and narrative</strong> (Prism + Confluence). Pilot <strong>Float or a 13-week Sheet template</strong> only for the weekly cash layer if treasury lacks tooling. Revisit Runway/Mosaic only if FP&amp;A headcount cannot sustain weekly cash discipline.
+    </div>
+  </div>
+
+  <!-- Section 6: Deliverables -->
+  <div class="section-card green">
+    <div class="section-num">Section 6</div>
+    <h2>Deliverables for Strategy Phase</h2>
+    <p>Since you selected <strong>strategy doc only</strong>, the immediate outputs should be:</p>
+
+    <div style="margin-top:14px;">
+      <div class="deliverable-item">
+        <div class="deliverable-num">1</div>
+        <div class="deliverable-body">
+          <strong>Metric Charter</strong>
+          <p>Confluence page defining gross/net burn, dynamic runway, operating breakeven (R241) vs cash breakeven (R285), with Neo R-label references. Explicitly documents that R241 ≠ output row 155 and R241 ≠ R240/R315.</p>
+        </div>
+      </div>
+      <div class="deliverable-item">
+        <div class="deliverable-num">2</div>
+        <div class="deliverable-body">
+          <strong>Reporting Tier Matrix</strong>
+          <p>Who gets what, when, in what format — board 1-pager, leadership monthly, FP&amp;A close checklist.</p>
+        </div>
+      </div>
+      <div class="deliverable-item">
+        <div class="deliverable-num">3</div>
+        <div class="deliverable-body">
+          <strong>Alert Playbook</strong>
+          <p>Tier 1/2/3 thresholds, owners, escalation paths, Slack channel spec.</p>
+        </div>
+      </div>
+      <div class="deliverable-item">
+        <div class="deliverable-num">4</div>
+        <div class="deliverable-body">
+          <strong>Tool Decision Memo</strong>
+          <p>Extend in-house vs buy, with 13-week cash as the one area worth external evaluation.</p>
+        </div>
+      </div>
+      <div class="deliverable-item">
+        <div class="deliverable-num">5</div>
+        <div class="deliverable-body">
+          <strong>Board Liquidity Slide Template</strong>
+          <p>Wireframe: headline runway, burn bridge, breakeven date, scenario table sourced from Prism + forecast model.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 7: Benchmarks -->
+  <div class="section-card orange">
+    <div class="section-num">Section 7</div>
+    <h2>What Other Fintechs Do — Benchmark Summary</h2>
+    <p>Patterns consistent across growth-stage fintechs (Chime-era, Ramp, Brex portfolio companies, Series B neobanks):</p>
+    <ul>
+      <li><strong>Dual forecast system:</strong> 13-week direct (weekly) + 18-month indirect (monthly) — never rely on monthly alone.</li>
+      <li><strong>Dynamic runway:</strong> Month-by-month model projection, not static division.</li>
+      <li><strong>Trailing 3-month burn</strong> for headline metrics; flag when 30-day burn spikes above 90-day average.</li>
+      <li><strong>Operating reserve alerts</strong> before zero — typically 8 weeks of burn or next payroll + taxes.</li>
+      <li><strong>Burn bridge in every board deck</strong> — waterfall showing what changed (Prism already produces this).</li>
+      <li><strong>Scenario discipline:</strong> Base/downside/upside with pre-agreed triggers (hiring freeze, marketing cut) tied to runway thresholds.</li>
+      <li><strong>Slack-native alerts</strong> for threshold breaches — not email dashboards nobody checks.</li>
+      <li><strong>Payroll modeled by date</strong> — largest burn component; headcount decisions treated as cash decisions.</li>
+    </ul>
+  </div>
+
+  <!-- Section 8: Next Steps -->
+  <div class="section-card blue">
+    <div class="section-num">Section 8</div>
+    <h2>Suggested Next Steps — Post-Approval</h2>
+    <p>When you move from strategy to implementation:</p>
+    <ol>
+      <li>Draft and publish the <strong>Metric Charter</strong> on Confluence.</li>
+      <li>Add a <strong><code>Liquidity Dashboard</code> tab</strong> to the active forecast model (R325 trajectory, trailing burn, breakeven month).</li>
+      <li>Stand up a <strong>13-week cash Google Sheet</strong> with treasury (direct method, weekly roll).</li>
+      <li>Configure <strong>Tier 1 Slack alerts</strong> on R325 vs R334.</li>
+      <li>Create the <strong>board liquidity slide template</strong> wired to Prism bridge output.</li>
+      <li>Extend the monthly variance skill to include a <strong>burn driver section</strong> (net burn AvF on R285 alongside program gross margin AvF on R223).</li>
+    </ol>
+    <div class="callout" style="margin-top:14px;">
+      No code changes or vendor purchases required to complete the strategy phase.
+    </div>
+  </div>
+
+  <div class="footer">Neo FP&amp;A — Cash Burn Reporting Strategy — August 2026</div>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'default',
+    themeVariables: {
+      primaryColor: '#e8f0fe',
+      primaryTextColor: '#0b2545',
+      primaryBorderColor: '#1557b0',
+      lineColor: '#4a6fa5',
+      secondaryColor: '#f1f5f9',
+      tertiaryColor: '#f8fafc',
+      fontFamily: '-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif'
+    }
+  });
+</script>
+</body>
+</html>
