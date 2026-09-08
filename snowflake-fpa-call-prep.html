@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Snowflake FP&amp;A Call Prep — Neo vs Finance Blog Series</title>
+  <script>
+    (function () {
+      var key = "html-plans-theme";
+      var theme = "light";
+      try {
+        var stored = localStorage.getItem(key);
+        if (stored === "light" || stored === "dark") theme = stored;
+        else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) theme = "dark";
+      } catch (e) {
+        if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) theme = "dark";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --bg-elev: #fffcf6;
+      --ink: #1c1915;
+      --muted: #5c564c;
+      --line: #d9d2c4;
+      --accent: #0f5c4c;
+      --accent-soft: #dceee8;
+      --warn: #8a4b12;
+      --warn-soft: #f6e6d4;
+      --risk: #8b2430;
+      --risk-soft: #f6dce0;
+      --ok: #1e5a3a;
+      --ok-soft: #dceee3;
+      --focus: #0b3d8c;
+      --code-bg: #ece7dc;
+      --shadow: none;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    [data-theme="dark"] {
+      --bg: #161411;
+      --bg-elev: #211d18;
+      --ink: #f3eee6;
+      --muted: #b7b0a4;
+      --line: #3a342c;
+      --accent: #7dccb6;
+      --accent-soft: #1d3a33;
+      --warn: #e0b07a;
+      --warn-soft: #3a2c1c;
+      --risk: #e08a94;
+      --risk-soft: #3a1f24;
+      --ok: #8fd0a8;
+      --ok-soft: #1c3528;
+      --focus: #8bb4ff;
+      --code-bg: #2a261f;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16.5px;
+      line-height: 1.55;
+    }
+    a { color: var(--accent); }
+    a:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 22px 80px;
+    }
+    header.doc {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 22px;
+      margin-bottom: 28px;
+    }
+    .kicker {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 650;
+    }
+    h1, h2, h3 {
+      font-family: var(--serif);
+      font-weight: 650;
+      line-height: 1.2;
+      margin: 0 0 12px;
+    }
+    h1 { font-size: clamp(1.8rem, 3vw, 2.35rem); }
+    h2 {
+      font-size: 1.45rem;
+      margin-top: 42px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+    h3 { font-size: 1.15rem; margin-top: 28px; }
+    p { margin: 0 0 14px; }
+    .lede {
+      font-size: 1.08rem;
+      color: var(--muted);
+      max-width: 70ch;
+    }
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    button {
+      font: inherit;
+      background: var(--bg-elev);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 7px 12px;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); }
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin: 16px 0 0;
+      font-size: 13.5px;
+    }
+    .nav a { text-decoration: none; }
+    .callout {
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      padding: 16px 18px;
+      margin: 16px 0 22px;
+    }
+    .callout.risk { border-left-color: var(--risk); }
+    .callout.warn { border-left-color: var(--warn); }
+    blockquote {
+      margin: 16px 0;
+      padding: 16px 18px;
+      background: var(--accent-soft);
+      border: 1px solid var(--line);
+      font-size: 0.98rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+      margin: 12px 0 22px;
+    }
+    th, td {
+      text-align: left;
+      vertical-align: top;
+      padding: 10px 11px;
+      border-bottom: 1px solid var(--line);
+    }
+    th {
+      background: var(--bg-elev);
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .table-wrap { overflow-x: auto; }
+    code, .mono {
+      font-family: var(--mono);
+      font-size: 0.86em;
+    }
+    ul, ol { margin: 0 0 16px; padding-left: 1.2rem; }
+    li { margin-bottom: 6px; }
+    .todo {
+      list-style: none;
+      padding: 0;
+    }
+    .todo li {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+      align-items: start;
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .todo input { margin-top: 4px; }
+    .hint { font-size: 12.5px; color: var(--muted); }
+    .layers {
+      display: grid;
+      gap: 10px;
+      margin: 16px 0 24px;
+    }
+    .layer {
+      border: 1px solid var(--line);
+      background: var(--bg-elev);
+      padding: 12px 14px;
+    }
+    .layer h4 {
+      margin: 0 0 8px;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-family: var(--sans);
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip {
+      border: 1px solid var(--line);
+      padding: 8px 10px;
+      font-size: 13.5px;
+      background: var(--bg);
+      max-width: 100%;
+    }
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+    .arrow { color: var(--accent); }
+    .risk-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 16px 0 24px;
+    }
+    .risk-col {
+      border: 1px solid var(--line);
+      padding: 14px;
+      background: var(--bg-elev);
+    }
+    .risk-col.low { border-top: 4px solid var(--ok); }
+    .risk-col.med { border-top: 4px solid var(--warn); }
+    .risk-col.high { border-top: 4px solid var(--risk); }
+    .risk-col h4 { margin: 0 0 10px; font-family: var(--sans); font-size: 0.95rem; }
+    .q {
+      margin: 0 0 12px;
+      padding-left: 10px;
+      border-left: 3px solid var(--line);
+    }
+    .q strong { display: block; font-size: 12px; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 4px; }
+    footer {
+      margin-top: 40px;
+      color: var(--muted);
+      font-size: 13px;
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+    }
+    @media (max-width: 800px) {
+      .risk-grid { grid-template-columns: 1fr; }
+      table { font-size: 13.5px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+    @media print {
+      body { background: #fff; color: #111; }
+      .toolbar, .nav, button { display: none !important; }
+      a { color: inherit; text-decoration: none; }
+      .callout, .layer, .risk-col, .todo li { break-inside: avoid; }
+      h2 { break-after: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="toolbar">
+      <span class="kicker">30-minute call briefing</span>
+      <button type="button" id="theme-toggle" aria-pressed="false">Switch to dark theme</button>
+    </div>
+    <header class="doc">
+      <h1>Snowflake FP&amp;A Call Prep</h1>
+      <p class="lede">Maps Snowflake Cortex Code / Streamlit FP&amp;A principles to Neo’s hybrid stack (Sheets models, Hex, Snowflake actuals, Cursor skills). Validates skepticism about single-vendor consolidation and frames targeted questions.</p>
+      <nav class="nav" aria-label="Sections">
+        <a href="#thesis">Thesis</a>
+        <a href="#stack">Current stack</a>
+        <a href="#articles">Article mapping</a>
+        <a href="#better">What Neo does better</a>
+        <a href="#gaps">Gaps</a>
+        <a href="#lock-in">Lock-in</a>
+        <a href="#agenda">Agenda</a>
+        <a href="#questions">Questions</a>
+        <a href="#position">Position</a>
+        <a href="#follow-up">Follow-up</a>
+      </nav>
+    </header>
+
+    <section id="todos" aria-labelledby="todos-h">
+      <h2 id="todos-h">Call checklist</h2>
+      <p class="hint">Local viewing state only — not project tracking. Original status: pending.</p>
+      <ul class="todo">
+        <li><input type="checkbox" id="t-open" data-todo="call-opening"><label for="t-open">Open with hybrid stack summary and one-paragraph Neo position</label></li>
+        <li><input type="checkbox" id="t-map" data-todo="article-mapping"><label for="t-map">Walk through 4 articles using the mapping tables — what Neo already does vs gaps</label></li>
+        <li><input type="checkbox" id="t-lock" data-todo="lock-in-framing"><label for="t-lock">Use vendor lock-in framework to steer away from full model migration</label></li>
+        <li><input type="checkbox" id="t-q" data-todo="priority-questions"><label for="t-q">Ask top 5: CoCo skills vs Cursor MCP, investigation workflow, minimum viable variance app, assumption editing, consumption cost</label></li>
+        <li><input type="checkbox" id="t-post" data-todo="post-call-decision"><label for="t-post">After call: pilot CoCo for variance commentary only, or continue Hex + Cursor for gaps</label></li>
+      </ul>
+    </section>
+
+    <section id="thesis">
+      <h2>Your core thesis (lead with this)</h2>
+      <div class="callout">
+        <p>Snowflake’s finance team describes a <strong>destination architecture</strong> (model + app + AI agent all in Snowflake) that Neo has already partially built with a <strong>deliberately federated stack</strong>. Most of what they market as novel — governed data, connected dashboards, variance decomposition, forecast iteration comparison, AI-assisted analysis — Neo already does. The real question is not <em>whether</em> to move everything to Snowflake, but <strong>which layers benefit from consolidation</strong> vs. <strong>which are better left as best-of-breed</strong>.</p>
+        <p style="margin-bottom:0">Skepticism is well-founded: planning logic trapped in a single platform creates <strong>vendor concentration risk</strong>, <strong>finance-team engineering dependency</strong>, and <strong>loss of spreadsheet scenario agility</strong> that executives expect.</p>
+      </div>
+    </section>
+
+    <section id="stack">
+      <h2>Neo’s current FP&amp;A architecture (as-built)</h2>
+      <div class="layers">
+        <div class="layer">
+          <h4>Planning — source of truth</h4>
+          <div class="chips">
+            <span class="chip">Corporate forecast models<br>Google Sheets F01–F09</span>
+            <span class="chip"><code>output</code> + Claude Output Live tabs</span>
+            <span class="chip">Variance analysis workbook<br>P&amp;L + program data tabs</span>
+          </div>
+        </div>
+        <div class="layer">
+          <h4>Orchestration — Cursor skills</h4>
+          <div class="chips">
+            <span class="chip"><code>prism</code>: F(t) vs F(t-1) bridge, rate × volume</span>
+            <span class="chip"><code>variance-analysis</code>: AvF, Snowflake actuals + sheet forecast</span>
+            <span class="chip"><code>variance-analysis-narrative</code>: Google Docs template</span>
+            <span class="chip"><code>liquidity-update</code>: 6 metrics to consolidated sheet</span>
+            <span class="chip"><code>forecast-accuracy-update</code>: fact table pipeline</span>
+          </div>
+        </div>
+        <div class="layer">
+          <h4>Data — Snowflake</h4>
+          <div class="chips">
+            <span class="chip"><code>analytics.earl.earl_account</code> live actuals</span>
+            <span class="chip"><code>sandbox.fpa.liquidity</code> forecast metrics long-format</span>
+            <span class="chip"><code>sandbox.fpa.liquidity_avf</code> planned — not built</span>
+          </div>
+        </div>
+        <div class="layer">
+          <h4>App — Hex</h4>
+          <div class="chips">
+            <span class="chip">FP&amp;A Liquidity Dashboard — runway, breakeven, scenario compare</span>
+            <span class="chip">FP&amp;A Dashboard — early variance signals</span>
+            <span class="chip">Forecast Accuracy Dashboard</span>
+            <span class="chip">Forecast Upload loader</span>
+          </div>
+        </div>
+        <div class="layer">
+          <h4>Publishing</h4>
+          <div class="chips">
+            <span class="chip">Confluence FPA space — Variance Analysis</span>
+            <span class="chip">Google Docs — Forecast Narrative</span>
+          </div>
+        </div>
+      </div>
+      <p class="flow"><span class="mono">Corp model → output tabs → prism / liquidity-update / forecast-accuracy / variance-analysis</span><span class="arrow">→</span><span>Hex + Confluence + Docs</span></p>
+      <p><strong>Key design choice already made:</strong> Neo treats Snowflake as the <strong>actuals + curated forecast metrics store</strong>, not the <strong>planning engine</strong>. Sheets remain where assumptions are edited; Hex is the governed visualization layer; Cursor skills are the Cortex Code skills equivalent.</p>
+    </section>
+
+    <section id="articles">
+      <h2>Article-by-article mapping</h2>
+
+      <h3>1. Cortex Code for FP&amp;A: Reporting → Insight</h3>
+      <p><a href="https://www.snowflake.com/en/blog/cortex-code-fpa-real-time-insight/">snowflake.com/en/blog/cortex-code-fpa-real-time-insight</a></p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Snowflake claim</th><th>Neo today</th><th>Gap / difference</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Finance data activated in workflows, not trapped in spreadsheets</td>
+              <td>Partially true — actuals live in Snowflake (<code>analytics.earl</code>); planning assumptions still in Sheets by design</td>
+              <td>Forecast <strong>logic</strong> is intentionally in Sheets; only <strong>outputs</strong> flow to Snowflake</td>
+            </tr>
+            <tr>
+              <td>Streamlit apps on governed data</td>
+              <td><strong>Hex</strong> apps query Snowflake directly (<a href="https://app.hex.tech/0195ff30-d616-7004-a696-4c47e496cd04/app/FPA-Liquidity-Dashboard-0349TqKAPHsuwaqQytMQGL/latest">FP&amp;A Liquidity Dashboard</a>, FP&amp;A Dashboard)</td>
+              <td>Same pattern, different app runtime — Hex vs Streamlit-in-Snowflake</td>
+            </tr>
+            <tr>
+              <td>Cortex Code builds apps fast with data-native context</td>
+              <td><strong>Cursor skills</strong> (<code>prism</code>, <code>variance-analysis</code>, <code>liquidity-update</code>) encode finance workflows with Snowflake + Sheets context</td>
+              <td>Skills run outside Snowflake but hit the same governed objects</td>
+            </tr>
+            <tr>
+              <td>Automate investigation and outreach</td>
+              <td><strong>Not built</strong> — Alert Playbook exists (<a href="https://neofinancial.atlassian.net/wiki/spaces/FPA/pages/2254536723">Confluence</a>) but LQ-01 Slack automation deferred; no automated stakeholder outreach</td>
+              <td>Genuine gap — solvable with Snowflake scheduled tasks or Hex scheduled runs without moving the model</td>
+            </tr>
+            <tr>
+              <td>Variance analysis + long-range planning apps</td>
+              <td>Prism (forecast bridges) + variance-analysis (AvF) + liquidity dashboard (forward runway)</td>
+              <td>Long-range planning still in Sheets, not a Snowplan-style Snowflake-native model</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Your read is correct:</strong> The article is high-level. Neo already has the connected dashboard on governed data pattern. What Snowflake adds is <strong>agent-in-platform</strong> (CoCo gating Streamlit + SQL in Snowsight). Neo’s equivalent is <strong>agent-outside-platform</strong> (Cursor generating skill runs against Snowflake + Sheets).</p>
+      <div class="callout warn">
+        <p style="margin:0"><strong>Skepticism lens:</strong> CoCo’s advantage is context inside Snowflake. Neo’s counter is that finance context also lives in Sheets (assumption notes, scenario versions, program structure). An agent that only sees Snowflake tables misses half the planning story unless you migrate the model first — the vendor lock-in trap.</p>
+      </div>
+
+      <h3>2. Accelerating FinOps with Cortex Code</h3>
+      <p><a href="https://www.snowflake.com/en/blog/automate-financial-operations-cortex-code/">snowflake.com/en/blog/automate-financial-operations-cortex-code</a></p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Snowflake claim</th><th>Neo today</th><th>Gap / difference</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Forecast values in structured Snowflake tables</td>
+              <td><strong>Selective</strong> — <code>sandbox.fpa.liquidity</code> holds 6 metrics × 8 cycles × 60 months; forecast-accuracy fact table exists</td>
+              <td>Full P&amp;L forecast is <strong>not</strong> in Snowflake — only curated subsets</td>
+            </tr>
+            <tr>
+              <td>Daily forecast refresh</td>
+              <td><strong>No</strong> — refresh is manual per cycle (<code>liquidity-update</code>, corporate model publish)</td>
+              <td>Daily refresh may be overkill for corporate FP&amp;A; FinOps cloud cost ≠ Neo’s planning cadence</td>
+            </tr>
+            <tr>
+              <td>Earlier variance signals tied to locked forecast</td>
+              <td><strong>Partially</strong> — FP&amp;A Dashboard surfaces signals; monitoring/accuracy of latest-estimate signals is weak; <strong>no push alerts</strong></td>
+              <td>Gap is <strong>alerting + signal calibration</strong>, not platform</td>
+            </tr>
+            <tr>
+              <td>Forecast logic visible to stakeholders</td>
+              <td>Sheets models are already shared; Hex dashboard exposes liquidity/breakeven</td>
+              <td>Neo is arguably <strong>more</strong> transparent for stakeholders who live in Sheets</td>
+            </tr>
+            <tr>
+              <td>Cortex Code skills for FinOps</td>
+              <td>Cursor skills serve the same role — repeatable, maturing workflows</td>
+              <td>Ask Snowflake: what do CoCo “skills” do that a Cursor skill hitting <code>sandbox.fpa.*</code> cannot?</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Key distinction for the call:</strong> Snowflake’s FinOps use case is <strong>their own cloud consumption</strong> (billions in infra spend, daily cost signals). Neo’s FP&amp;A problem is <strong>business P&amp;L forecasting</strong> with monthly close cadence. Architectures rhyme; refresh frequency and data domains differ materially.</p>
+
+      <h3>3. Variance Analysis → Live Intelligent Workflow</h3>
+      <p><a href="https://www.snowflake.com/en/blog/finance-variance-analysis-workflow/">snowflake.com/en/blog/finance-variance-analysis-workflow</a></p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Snowflake claim</th><th>Neo today</th><th>Gap / difference</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Replace static Excel BvA workbook</td>
+              <td>Variance workbook exists; output goes to <strong>Confluence HTML</strong> (<code>variance-analysis</code>) and <strong>Google Docs</strong> (<code>variance-analysis-narrative</code>)</td>
+              <td>Not a live dashboard — publish-on-close model</td>
+            </tr>
+            <tr>
+              <td>Live refresh during close (no 2hr lag)</td>
+              <td>Actuals pulled from Snowflake at analysis time via Hex thread; not a continuously refreshing app</td>
+              <td>Could build live view in Hex today without moving forecast to Snowflake</td>
+            </tr>
+            <tr>
+              <td>AI-generated commentary + analyst-locked toggle</td>
+              <td>Narrative is AI-assisted via Cursor but published to <strong>Google Docs</strong>, not an in-app dual-mode view</td>
+              <td><strong>Highest-value pattern to adopt:</strong> Hex panel with AI draft + analyst-locked view</td>
+            </tr>
+            <tr>
+              <td>Collaboration threads on line items</td>
+              <td>Confluence comments / Slack — not attached to variance line items</td>
+              <td>Workflow gap, not data gap</td>
+            </tr>
+            <tr>
+              <td>Drill-down hierarchy (leader → cost center)</td>
+              <td>Neo drills by <strong>program</strong> (Spend / Lending / Banking / Home) + rate × volume, not cost-center hierarchy</td>
+              <td>Different org structure — Neo is product/program-centric</td>
+            </tr>
+            <tr>
+              <td>Forecast-versus-forecast in same view</td>
+              <td><strong>Prism</strong> does F(t) vs F(t-1) with rate × volume decomposition → Confluence</td>
+              <td>Already built — arguably richer than Snowflake’s BvA focus</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Strongest Neo-aligned next step:</strong> Don’t migrate the whole model. Add a <strong>Hex variance narrative panel</strong> with AI-generated first draft (from <code>variance-analysis</code> output + Snowflake context), analyst-locked manual override, and a link to Confluence for program detail. That captures Snowflake’s workflow innovation <strong>without</strong> Snowplan-style model migration.</p>
+
+      <h3>4. Long-Range Planning / Snowplan v2</h3>
+      <p><a href="https://www.snowflake.com/en/blog/fpa-ai-modernization-snowplan-v2/">snowflake.com/en/blog/fpa-ai-modernization-snowplan-v2</a></p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Snowflake claim</th><th>Neo today</th><th>Gap / difference</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Move 10-year LRP from Excel to Snowflake + Streamlit</td>
+              <td><strong>Not done</strong> — corporate model remains the planning platform</td>
+              <td>Biggest architectural fork</td>
+            </tr>
+            <tr>
+              <td>Assumptions written back to Snowflake, versioned</td>
+              <td>Scenarios versioned as <strong>separate forecast cycles</strong> (F07 Base, F07 Board, F08 Base) in Sheets</td>
+              <td>Works but brittle at scale (shared “Frankenstein” concern)</td>
+            </tr>
+            <tr>
+              <td>Conversational scenario planning via CoCo</td>
+              <td>Prism + Cursor can compare iterations; no conversational UI on the model</td>
+              <td>CoCo on Snowplan is compelling <strong>if</strong> the model lives in Snowflake</td>
+            </tr>
+            <tr>
+              <td>Reusable platform for workforce, treasury, SBC, M&amp;A</td>
+              <td>Program-specific models + liquidity pipeline as first “platform” slice</td>
+              <td>Snowplan is a multi-year rebuild; Neo takes incremental platform slices</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout risk">
+        <p style="margin:0"><strong>Highest lock-in risk article.</strong> Snowflake’s pattern: (1) move model to data platform, (2) build app layer, (3) add conversational AI. Step 1 is the irreversible commitment. Neo’s counter-pattern — extract curated metrics, keep logic in Sheets — is slower but preserves optionality.</p>
+      </div>
+    </section>
+
+    <section id="better">
+      <h2>What Neo does better than the articles acknowledge</h2>
+      <ol>
+        <li><strong>Rate × volume decomposition at program level</strong> — Prism produces 3-layer bridges (Technical / Leadership / Executive) with Available Cash waterfall. Snowflake articles describe variance commentary, not this depth of driver math.</li>
+        <li><strong>Hybrid actuals architecture</strong> — Snowflake for operational actuals (<code>earl_account</code>), Sheets for forecast assumptions; clean separation of concerns.</li>
+        <li><strong>Governed metric charter</strong> — Liquidity reporting has an explicit tier matrix, alert playbook, and R-label anchors — more mature governance docs than typical Snowflake customer stories.</li>
+        <li><strong>Multi-tool resilience</strong> — If Hex pricing changes, Snowflake CoCo billing changes, or Sheets API breaks, no single failure takes down all of FP&amp;A.</li>
+      </ol>
+    </section>
+
+    <section id="gaps">
+      <h2>Genuine gaps (where Snowflake has a point)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Gap</th><th>Current state</th><th>Lowest-lock-in fix</th><th>Snowflake-native fix</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Push alerts on variance/runway</strong></td>
+              <td>Playbook written; LQ-01 not automated</td>
+              <td>Snowflake task → Slack on <code>sandbox.fpa.liquidity</code> (already specced)</td>
+              <td>Same, plus Cortex anomaly detection</td>
+            </tr>
+            <tr>
+              <td><strong>Live close dashboard</strong></td>
+              <td>Publish-on-close to Confluence</td>
+              <td>Hex app refreshing AvF during close</td>
+              <td>Streamlit BvA app</td>
+            </tr>
+            <tr>
+              <td><strong>AI narrative in workflow UI</strong></td>
+              <td>Google Docs end state</td>
+              <td>Hex panel: AI draft + analyst lock</td>
+              <td>Streamlit + Cortex commentary</td>
+            </tr>
+            <tr>
+              <td><strong>AvF on liquidity dashboard</strong></td>
+              <td><code>sandbox.fpa.liquidity_avf</code> planned, burn drivers identified</td>
+              <td>Extend <code>liquidity-update</code> extract (6–8 P&amp;L rows)</td>
+              <td>Full P&amp;L in Snowflake</td>
+            </tr>
+            <tr>
+              <td><strong>Forecast iteration at scale</strong></td>
+              <td>Manual per-cycle sheet management</td>
+              <td>More Cursor skill automation</td>
+              <td>Snowplan-style model in Snowflake</td>
+            </tr>
+            <tr>
+              <td><strong>Investigation automation</strong></td>
+              <td>Manual analyst drill in variance skill</td>
+              <td>Cursor agent + Hex thread for root-cause</td>
+              <td>CoCo agentic investigation (journal memos, Slack)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="lock-in">
+      <h2>Vendor lock-in risk framework</h2>
+      <div class="risk-grid">
+        <div class="risk-col low">
+          <h4>Low lock-in — already doing</h4>
+          <ul>
+            <li>Actuals in Snowflake</li>
+            <li>Curated metrics tables</li>
+            <li>Hex visualization</li>
+            <li>Cursor skill automation</li>
+          </ul>
+        </div>
+        <div class="risk-col med">
+          <h4>Medium — evaluate case by case</h4>
+          <ul>
+            <li>More forecast rows to Snowflake</li>
+            <li>Streamlit apps alongside Hex</li>
+            <li>CoCo skills for SQL generation</li>
+          </ul>
+        </div>
+        <div class="risk-col high">
+          <h4>High — push back</h4>
+          <ul>
+            <li>Planning logic migration</li>
+            <li>Assumption write-back only in Snowflake</li>
+            <li>Replace Sheets as source of truth</li>
+            <li>Retire Hex for Streamlit-in-SF</li>
+          </ul>
+        </div>
+      </div>
+      <p><strong>Framing for Snowflake:</strong> “We’re interested in accelerating the <strong>insight and action layer</strong> on data already in Snowflake. We’re not ready to migrate <strong>planning logic</strong> because our forecast models are living documents that executives and program teams edit directly.”</p>
+    </section>
+
+    <section id="agenda">
+      <h2>30-minute call agenda</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Time</th><th>Topic</th></tr></thead>
+          <tbody>
+            <tr><td>0–5 min</td><td>Neo context: hybrid stack, what’s working (liquidity pipeline, prism, variance skills, Hex dashboards)</td></tr>
+            <tr><td>5–12 min</td><td>Articles 1+2: “We already do X with Hex + Cursor — what’s incremental about CoCo?”</td></tr>
+            <tr><td>12–20 min</td><td>Article 3: Live variance workflow + AI commentary — highest interest, lowest migration path</td></tr>
+            <tr><td>20–26 min</td><td>Article 4: Snowplan — prerequisites; explicitly ask what % of customers keep Excel</td></tr>
+            <tr><td>26–30 min</td><td>Forward Deployed Finance Specialists — what templates/skills exist; pilot scope</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="questions">
+      <h2>Questions to ask Snowflake (prioritized)</h2>
+      <h3>On Cortex Code / skills</h3>
+      <div class="q"><strong>1</strong> What does a CoCo “skill” provide that an external agent (Cursor) with Snowflake MCP access cannot — beyond billing consolidation?</div>
+      <div class="q"><strong>2</strong> Can CoCo skills invoke <strong>external</strong> systems (Slack, Confluence, Google Sheets) or only Snowflake-native objects?</div>
+      <div class="q"><strong>3</strong> Show the <strong>investigation and outreach</strong> workflow from Article 1 — agentic (multi-step) or single-shot SQL generation?</div>
+      <h3>On architecture</h3>
+      <div class="q"><strong>4</strong> Minimum viable footprint for the variance analysis app — ERP actuals + forecast in Snowflake, or can forecast stay external with a sync?</div>
+      <div class="q"><strong>5</strong> How do customers handle <strong>assumption editing</strong> — do finance users actually edit in Streamlit, or do they still maintain Excel and sync?</div>
+      <div class="q"><strong>6</strong> What does “daily forecast refresh” look like for customers who aren’t FinOps / cloud-cost teams?</div>
+      <h3>On lock-in</h3>
+      <div class="q"><strong>7</strong> What is the migration path <strong>out</strong> of Snowplan if we adopt it?</div>
+      <div class="q"><strong>8</strong> Can Streamlit-in-Snowflake and Hex coexist on the same tables without duplicate governance?</div>
+      <div class="q"><strong>9</strong> How is CoCo consumption billed relative to warehouse compute — realistic monthly cost for a 3-person FP&amp;A team running weekly variance + monthly close?</div>
+      <h3>On Neo-specific gaps</h3>
+      <div class="q"><strong>10</strong> Early variance signals exist but no alerting — is Cortex anomaly detection materially better than threshold alerts on <code>sandbox.fpa.*</code>?</div>
+      <div class="q"><strong>11</strong> AI-generated variance commentary with analyst override — productized pattern or custom Streamlit?</div>
+    </section>
+
+    <section id="pushback">
+      <h2>What to push back on</h2>
+      <ul>
+        <li><strong>“Move everything to Snowflake”</strong> — Planning model is a collaboration artifact, not just a compute job. Executives and program teams touch Sheets directly.</li>
+        <li><strong>Streamlit as the only app layer</strong> — Hex is already integrated, the team knows it, and it queries Snowflake natively. Switching runtimes has no FP&amp;A value.</li>
+        <li><strong>Daily forecast refresh</strong> — Corporate forecast cadence is monthly/quarterly per iteration, not daily. FinOps patterns don’t transfer 1:1.</li>
+        <li><strong>Replacing Prism / Confluence depth</strong> — Snowflake’s BvA app replaces workbook <strong>assembly</strong>, not program-level rate × volume narrative. Keep Prism for iteration bridges.</li>
+      </ul>
+    </section>
+
+    <section id="position">
+      <h2>Recommended Neo position (one paragraph)</h2>
+      <blockquote>
+        We’ve built a hybrid FP&amp;A stack: Snowflake for governed actuals and curated forecast metrics, Google Sheets for planning logic and assumption management, Hex for leadership dashboards, and Cursor skills for automated variance analysis, forecast bridges, and liquidity updates. This already delivers most of what your finance blog series describes — connected apps, driver decomposition, forecast iteration comparison, and AI-assisted narratives. We’re interested in closing specific gaps: live close visibility, push alerts on liquidity and variance signals, and AI-generated commentary with analyst review — ideally without migrating our corporate model into Snowflake. We’d like to understand which of those gaps CoCo and Forward Deployed Finance templates address incrementally, and what the consumption cost and lock-in profile looks like for a team our size.
+      </blockquote>
+    </section>
+
+    <section id="follow-up">
+      <h2>Optional follow-up (post-call, not for the meeting)</h2>
+      <p>If Snowflake’s answers are compelling on variance workflow only:</p>
+      <ol>
+        <li><strong>Hex variance narrative panel</strong> — AI draft + analyst-locked view (replaces Google Docs for close commentary)</li>
+        <li><strong>Wire LQ-01 alert</strong> — Snowflake scheduled query on <code>sandbox.fpa.liquidity</code> → Slack (already specced in Alert Playbook)</li>
+        <li><strong>Build <code>sandbox.fpa.liquidity_avf</code></strong> — 6–8 row P&amp;L extract for burn driver overlay on liquidity dashboard</li>
+        <li><strong>Do not</strong> migrate the corporate model, replace Hex, or adopt Streamlit unless Snowflake demonstrates a capability Hex cannot replicate on the same tables</li>
+      </ol>
+    </section>
+
+    <footer>
+      Snowflake FP&amp;A Call Prep · Neo current state vs finance blog series · local HTML plan
+    </footer>
+  </div>
+  <script>
+    (function () {
+      var key = "html-plans-theme";
+      var todoKey = "html-plans-snowflake-fpa-call-todos";
+      var btn = document.getElementById("theme-toggle");
+      function currentTheme() {
+        return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+      }
+      function setTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        btn.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+        btn.textContent = theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
+        try { localStorage.setItem(key, theme); } catch (e) {}
+      }
+      setTheme(currentTheme());
+      btn.addEventListener("click", function () {
+        setTheme(currentTheme() === "dark" ? "light" : "dark");
+      });
+      var boxes = document.querySelectorAll("[data-todo]");
+      var saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(todoKey) || "{}") || {};
+      } catch (e) { saved = {}; }
+      boxes.forEach(function (box) {
+        var id = box.getAttribute("data-todo");
+        if (saved[id]) box.checked = true;
+        box.addEventListener("change", function () {
+          saved[id] = box.checked;
+          try { localStorage.setItem(todoKey, JSON.stringify(saved)); } catch (e) {}
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
