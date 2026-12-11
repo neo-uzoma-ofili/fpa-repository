@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neo FP&amp;A Stack Evolution: Current State to Abacum Future State</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --current: #b45309;
+      --current-bg: #fffbeb;
+      --current-border: #fde68a;
+      --future: #0f766e;
+      --future-bg: #f0fdfa;
+      --future-border: #99f6e4;
+      --accent: #1d4ed8;
+      --accent-bg: #eff6ff;
+      --accent-border: #bfdbfe;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 32px 24px 56px;
+    }
+
+    .page {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--future);
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .subtitle {
+      font-size: 15px;
+      color: var(--text-muted);
+      max-width: 820px;
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .pill.future {
+      background: var(--future-bg);
+      color: var(--future);
+      border-color: var(--future-border);
+    }
+
+    .pill.current {
+      background: var(--current-bg);
+      color: var(--current);
+      border-color: var(--current-border);
+    }
+
+    section {
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .section-lead {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    /* Side-by-side architecture */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .arch-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .arch-card.current {
+      border-top: 4px solid var(--current);
+    }
+
+    .arch-card.future {
+      border-top: 4px solid var(--future);
+    }
+
+    .arch-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .arch-header h2 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .badge.current {
+      background: var(--current-bg);
+      color: var(--current);
+      border: 1px solid var(--current-border);
+    }
+
+    .badge.future {
+      background: var(--future-bg);
+      color: var(--future);
+      border: 1px solid var(--future-border);
+    }
+
+    .flow {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .node {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--surface);
+    }
+
+    .node.highlight-warn {
+      background: var(--current-bg);
+      border-color: var(--current-border);
+    }
+
+    .node.highlight-good {
+      background: var(--future-bg);
+      border-color: var(--future-border);
+    }
+
+    .node.highlight-core {
+      background: var(--accent-bg);
+      border-color: var(--accent-border);
+    }
+
+    .node-title {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3px;
+    }
+
+    .node-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-subtle);
+    }
+
+    .node p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .arrow {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-subtle);
+      padding: 1px 0;
+    }
+
+    /* Comparison table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    thead {
+      background: var(--surface-muted);
+    }
+
+    th {
+      text-align: left;
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 13px 16px;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .layer-name {
+      font-weight: 700;
+      white-space: nowrap;
+      color: var(--text);
+    }
+
+    .col-current {
+      color: var(--text-muted);
+    }
+
+    .col-future {
+      color: var(--text);
+    }
+
+    .delta-chip {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .delta-replace {
+      background: var(--future-bg);
+      color: var(--future);
+      border: 1px solid var(--future-border);
+    }
+
+    .delta-keep {
+      background: var(--accent-bg);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .delta-demote {
+      background: var(--current-bg);
+      color: var(--current);
+      border: 1px solid var(--current-border);
+    }
+
+    /* Phases */
+    .phase-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .phase-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .phase-num {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    .phase-card h3 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .phase-card ul {
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .gate-box {
+      margin-top: auto;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .gate-box strong {
+      color: var(--future);
+    }
+
+    /* Guardrails */
+    .guardrail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .guardrail {
+      background: var(--surface);
+      border: 1px solid var(--danger-border);
+      border-left: 4px solid var(--danger);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .guardrail h3 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--danger);
+      margin-bottom: 4px;
+    }
+
+    .guardrail p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    footer {
+      margin-top: 28px;
+      font-size: 12px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 860px) {
+      .arch-grid,
+      .phase-grid,
+      .guardrail-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .arch-card,
+      .phase-card,
+      .table-wrap,
+      header {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="eyebrow">Neo Financial · FP&amp;A Architecture Evolution</div>
+      <h1>Current State → Abacum Future State</h1>
+      <p class="subtitle">
+        Abacum replaces cloned Google Sheets workbooks as the planning system of record. Snowflake remains the governed actuals store, Hex remains the operating surface, Google Sheets becomes a read-only stakeholder view, and human review remains the release gate.
+      </p>
+      <div class="meta-bar">
+        <span class="pill current">Bottleneck: Row-292 sheet contract &amp; file-per-cycle</span>
+        <span class="pill future">Target: Versioned driver model + Parquet publish to Snowflake</span>
+        <span class="pill">Date: 2026-12-10</span>
+      </div>
+    </header>
+
+    <section>
+      <h2 class="section-title">1. Architecture Evolution</h2>
+      <p class="section-lead">The stack stays federated on purpose. Only the planning calculation layer changes.</p>
+      <div class="arch-grid">
+        <div class="arch-card current">
+          <div class="arch-header">
+            <h2>Current State</h2>
+            <span class="badge current">Sheet-Coupled</span>
+          </div>
+          <div class="flow">
+            <div class="node highlight-core">
+              <div class="node-title">Snowflake <span class="node-tag">Governed Actuals</span></div>
+              <p>Account &amp; transaction grain, MOB curves, cohort economics, curated actuals.</p>
+            </div>
+            <div class="arrow">↓ manual / scheduled feeds</div>
+            <div class="node highlight-warn">
+              <div class="node-title">Google Sheets Corporate Model <span class="node-tag">Fragile Core</span></div>
+              <p>Cloned per cycle (<code>F01'26</code>, <code>F02'26</code>…). Fixed 307-row <code>output</code> tab (CM at row 292). Row inserts break downstream workflows.</p>
+            </div>
+            <div class="arrow">↓ sheet-ID diffs &amp; cell reads</div>
+            <div class="node">
+              <div class="node-title">Prism, Liquidity Upsert &amp; Slides <span class="node-tag">Scripts + Skills</span></div>
+              <p>Reconstructs versioning by diffing two spreadsheet IDs (<code>F(t)</code> vs <code>F(t-1)</code>) and reading fixed tabs.</p>
+            </div>
+            <div class="arrow">↓ synced views</div>
+            <div class="node">
+              <div class="node-title">Hex Dashboards &amp; Confluence <span class="node-tag">Operating Surfaces</span></div>
+              <p>Lending, Growth, WBR, SP&amp;A Program Variance, Liquidity, Forecast Accuracy.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="arch-card future">
+          <div class="arch-header">
+            <h2>Future State (Abacum)</h2>
+            <span class="badge future">Versioned EPM</span>
+          </div>
+          <div class="flow">
+            <div class="node highlight-core">
+              <div class="node-title">Snowflake <span class="node-tag">Actuals + Published Plan</span></div>
+              <p>Remains system of record for portfolio grain and actuals. Adds curated published forecast tables.</p>
+            </div>
+            <div class="arrow">↓ curated program × month drivers</div>
+            <div class="node highlight-good">
+              <div class="node-title">Abacum EPM <span class="node-tag">Planning System of Record</span></div>
+              <p>One corporate model. Native versions, actual/forecast switchover month, linked Base/Bull/Bear scenarios, named variables &amp; dimensions.</p>
+            </div>
+            <div class="arrow">↓ Public API (CSV / Parquet) → Snowflake</div>
+            <div class="node highlight-core">
+              <div class="node-title">Hex &amp; Prism <span class="node-tag">Warehouse-Backed</span></div>
+              <p>Hex reads Snowflake only. Prism diffs published versions in Snowflake instead of cloning spreadsheet IDs.</p>
+            </div>
+            <div class="arrow">↓ read-only API pull (variable names, not row #s)</div>
+            <div class="node">
+              <div class="node-title">Google Sheets <span class="node-tag">Stakeholder View Only</span></div>
+              <p>Optional read-only board/exec views and Apps Script pulls. No longer in the calculation path.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">2. Layer-by-Layer Change</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 16%;">Layer</th>
+              <th style="width: 34%;">Current State</th>
+              <th style="width: 36%;">Future State with Abacum</th>
+              <th style="width: 14%;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="layer-name">Snowflake</td>
+              <td class="col-current">Governed actuals, portfolio/account grain, curated metrics.</td>
+              <td class="col-future">Unchanged for actuals and portfolio grain. Receives approved Abacum versions via Parquet/CSV API publish.</td>
+              <td><span class="delta-chip delta-keep">Keep &amp; Extend</span></td>
+            </tr>
+            <tr>
+              <td class="layer-name">Corporate Model</td>
+              <td class="col-current">Cloned Google Sheets per forecast cycle. Row-position contract (row 292 = CM). Cell comments + Forecast Notes doc.</td>
+              <td class="col-future">Single Abacum model with versions, switchover month, linked scenarios, and drag-and-drop dimensions.</td>
+              <td><span class="delta-chip delta-replace">Replace</span></td>
+            </tr>
+            <tr>
+              <td class="layer-name">Hex Surfaces</td>
+              <td class="col-current">6 production surfaces (Lending, Growth, WBR, SP&amp;A Variance, Liquidity, Forecast Accuracy).</td>
+              <td class="col-future">Unchanged operating surfaces. Reads published forecast tables from Snowflake instead of live sheets.</td>
+              <td><span class="delta-chip delta-keep">Keep</span></td>
+            </tr>
+            <tr>
+              <td class="layer-name">Prism &amp; Skills</td>
+              <td class="col-current">Rate × volume bridges, liquidity upsert, and program-metrics slides read sheet IDs and fixed tab layouts.</td>
+              <td class="col-future">Pointed at Snowflake published forecast tables (or named Abacum variables). Retire sheet-ID diffing after dual-run.</td>
+              <td><span class="delta-chip delta-replace">Re-point</span></td>
+            </tr>
+            <tr>
+              <td class="layer-name">Google Sheets</td>
+              <td class="col-current">Primary calculation engine, assumption input, and stakeholder sharing surface.</td>
+              <td class="col-future">Read-only stakeholder output via API/Apps Script. Removed from calculation and version control.</td>
+              <td><span class="delta-chip delta-demote">Demote</span></td>
+            </tr>
+            <tr>
+              <td class="layer-name">GL Tie-Out</td>
+              <td class="col-current">Operational actuals ↔ QuickBooks ↔ corporate-model line map hardened in SP&amp;A Hex surface.</td>
+              <td class="col-future">Stays in SP&amp;A Hex surface until mapping is stable. Do not absorb an unstable mapping into Abacum.</td>
+              <td><span class="delta-chip delta-keep">Keep</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">3. Phased Evolution Path</h2>
+      <div class="phase-grid">
+        <div class="phase-card">
+          <div class="phase-num">Phase 1 · Pilot</div>
+          <h3>Core Corporate Model</h3>
+          <ul>
+            <li>Connect curated Snowflake program × month drivers (verify scheduled read-only query mechanics in demo).</li>
+            <li>Build 4 programs (Lending, Spend, Banking, Home) and monthly P&amp;L drivers in Abacum.</li>
+            <li>Load Budget, prior forecast <code>F(t-1)</code>, and current latest estimate <code>F(t)</code> as versions.</li>
+            <li>Dual-run one full closed month against the live Google Sheet.</li>
+          </ul>
+          <div class="gate-box">
+            <strong>Pass Gate:</strong> Contribution margin and available cash match live sheet within pre-set tolerance; zero cloned files.
+          </div>
+        </div>
+
+        <div class="phase-card">
+          <div class="phase-num">Phase 2 · Cutover</div>
+          <h3>Warehouse Publish &amp; Re-Point</h3>
+          <ul>
+            <li>Automate Abacum Public API export (<code>scenario_data</code> / <code>rolling_data</code> as Parquet) into Snowflake.</li>
+            <li>Re-point Hex dashboards, liquidity upsert, and program-metrics slides to Snowflake published tables.</li>
+            <li>Run Prism rate × volume bridge off Snowflake publish; verify parity with legacy sheet-diff.</li>
+            <li>Retire the 307-row <code>output</code> tab contract.</li>
+          </ul>
+          <div class="gate-box">
+            <strong>Pass Gate:</strong> Hex reads only Snowflake; no skill or script depends on a sheet row number.
+          </div>
+        </div>
+
+        <div class="phase-card">
+          <div class="phase-num">Phase 3 · Scale</div>
+          <h3>Operating Cadence</h3>
+          <ul>
+            <li>Onboard program owners with scoped permissions for driver inputs and audit history.</li>
+            <li>Evaluate native weekly grain for the 13-week cash forecast and dynamic runway scenarios.</li>
+            <li>Provide read-only Google Sheets views for stakeholders who stay in Google Workspace.</li>
+            <li>Keep Abacum Intelligence / Scenario Studio strictly advisory behind human sign-off.</li>
+          </ul>
+          <div class="gate-box">
+            <strong>Pass Gate:</strong> Forecast-over-forecast and ±5% rolling-forecast tracking run on one versioned source.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">4. Architecture Guardrails (Non-Negotiables)</h2>
+      <div class="guardrail-grid">
+        <div class="guardrail">
+          <h3>Do not keep Sheets as the calc engine</h3>
+          <p>Avoid using Abacum merely as a data/audit wrapper over the existing workbook. That preserves row 292, column maps, and file-per-cycle fragility.</p>
+        </div>
+        <div class="guardrail">
+          <h3>No account or transaction grain in Abacum</h3>
+          <p>MOB curves, cohort CM, delinquency, and daily Lending stay in Snowflake and Hex. Load planning grain only: program × month × driver.</p>
+        </div>
+        <div class="guardrail">
+          <h3>No actuals overrides that split truth</h3>
+          <p>Abacum allows in-platform edits on integrated actuals. Keep actuals locked to Snowflake; put adjustments in the forecast layer so there is one actuals number.</p>
+        </div>
+        <div class="guardrail">
+          <h3>Deterministic numbers, human gate</h3>
+          <p>Abacum Intelligence and Scenario Studio can draft cases and narratives, but governed data and explicit models produce the numbers, with human review before release.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Neo Financial · FP&amp;A Systems Architecture</span>
+      <span>Target Stack: Snowflake → Abacum → Snowflake → Hex / Prism / Read-Only Sheets</span>
+    </footer>
+  </div>
+</body>
+</html>
